@@ -1,0 +1,8 @@
+{
+  "name": "riftline-relay",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node tests/relay.mjs && node tests/client.mjs"
+  }
+}

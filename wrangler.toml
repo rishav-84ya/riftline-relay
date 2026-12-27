@@ -9,3 +9,30 @@ class_name = "Room"
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Room"]
+
+[[durable_objects.bindings]]
+name = "ACCOUNTS"
+class_name = "Accounts"
+
+[[migrations]]
+tag = "v2-accounts"
+new_sqlite_classes = ["Accounts"]
+
+[[ratelimits]]
+name = "AUTH_LIMIT"
+namespace_id = "3612"
+simple = { limit = 20, period = 60 }
+
+# Branch previews use isolated SQLite namespaces and a separate login limit.
+[[previews.durable_objects.bindings]]
+name = "ROOMS"
+class_name = "Room"
+
+[[previews.durable_objects.bindings]]
+name = "ACCOUNTS"
+class_name = "Accounts"
+
+[[previews.ratelimits]]
+name = "AUTH_LIMIT"
+namespace_id = "7361294"
+simple = { limit = 20, period = 60 }
