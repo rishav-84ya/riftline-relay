@@ -1,0 +1,11 @@
+.dev.vars*
+.env*
+.wrangler/
+node_modules/
+*.apk
+*.keystore
+*.jks
+*.p12
+Riftline36-test-*/
+ui-results/
+*.idsig
