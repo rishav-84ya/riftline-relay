@@ -72,7 +72,8 @@ catalog.look=looks.map(v=>v.name);
 function avProfile(){return Object.fromEntries(fields.map(k=>[k,Number($(k).value)]))}
 function applyProfile(v){
  for(const k of fields)$(k).value=catalog[k][v[k]]!=null?v[k]:k==='weapon'?1:k==='secondary'?4:0;
- if($('secondary').value===$('weapon').value)$('secondary').value=$('weapon').value==='4'?1:4;
+ if(!SkyfallConfig.activeIds.has(+$('weapon').value))$('weapon').value=97;
+ if(!SkyfallConfig.activeIds.has(+$('secondary').value)||baseGun(+$('weapon').value)===baseGun(+$('secondary').value))$('secondary').value=baseGun(+$('weapon').value)===2?97:2;
  $('name').value=(v.name||'Pilot').slice(0,18);
  updateLoadout();
 }
@@ -157,45 +158,74 @@ function renderAvatarChoices(){
 }
 const familiesUI=SkyfallConfig.arsenal;
 const familyOf=id=>Math.max(0,familiesUI.findIndex(f=>f.ids.includes(id)));
-const defaultSets=[null,{weapon:1,secondary:2},{weapon:3,secondary:5},{weapon:4,secondary:7}];
+const defaultSets=[null,{weapon:97,secondary:2},{weapon:3,secondary:5},{weapon:4,secondary:7}];
 let activePreset=clip(+read('evoSet',1)||1,1,3);
 function loadPair(i){
  const pair=read('preset'+i,defaultSets[i]);
- return weapons[pair.weapon]&&weapons[pair.secondary]&&pair.weapon!==pair.secondary?pair:defaultSets[i]
+ return SkyfallConfig.activeIds.has(pair?.weapon)&&SkyfallConfig.activeIds.has(pair?.secondary)&&baseGun(pair.weapon)!==baseGun(pair.secondary)?pair:defaultSets[i]
 }
+const baseGun=SkyfallConfig.baseOf;
+const shortGun=id=>weapons[baseGun(id)]?.name||'Empty';
 function renderGuns(){
- const a=avProfile(),w=weapons[a[slot]],other=slot==='weapon'?'secondary':'weapon';
+ const a=avProfile(),other=slot==='weapon'?'secondary':'weapon';
+ const {base,group,ids}=familiesUI[gunPage];
  for(let i=1;i<=3;i++){
-  const s=loadPair(i),b=$('preset'+i);b.classList.toggle('active',i===activePreset);
-  b.textContent=i+'   '+weapons[s.weapon].name+' / '+weapons[s.secondary].name
+  const pair=loadPair(i),button=$('preset'+i);
+  button.classList.toggle('active',i===activePreset);
+  button.textContent='Set '+i;
+  button.title=shortGun(pair.weapon)+' / '+shortGun(pair.secondary)
  }
- all('[data-slot]').forEach(b=>{b.classList.toggle('active',b.dataset.slot===slot);b.firstElementChild.textContent=weapons[a[b.dataset.slot]].name});
- $('gunstats').textContent=w.model==='cutter'?'Orbit Cutter · 5s · Hits everyone, including you · Explodes on expiry':w.name+'  ·  '+w.damage+(w.pellets>1?' × '+w.pellets:'')+' DMG  ·  '+w.mag+' rounds  ·  '+w.reload.toFixed(2)+'s reload';
- $('familyPick').value=gunPage;
- const ids=familiesUI[gunPage].ids;
- $('weapons').replaceChildren(...ids.map(i=>{
-  const v=weapons[i],b=document.createElement('button'),cv=canvasOf(348,116);drawWeapon(cv,i);
-  b.style.setProperty('--hue',v.paint);
-  const tag=document.createElement('b'),name=document.createElement('strong'),sub=document.createElement('span');
-  tag.textContent=i===48?'SPECIAL':v.evo?'EVO '+v.evo:'STANDARD';name.textContent=v.variant||v.name;
-  sub.textContent=v.powerName||v.kind+' · '+v.mag+' rounds';
-  b.append(tag,cv,name,sub);b.classList.toggle('active',a[slot]===i);b.setAttribute('aria-pressed',a[slot]===i);
-  b.onclick=()=>{
-   if(a[other]===i)$(other).value=a[slot];
-   $(slot).value=i;
-   save('preset'+activePreset,{weapon:+$('weapon').value,secondary:+$('secondary').value});
-   commit();renderGuns()
-  };return b
- }))
+ for(const b of all('[data-slot]')){
+  b.classList.toggle('active',b.dataset.slot===slot);
+  b.firstElementChild.textContent=shortGun(a[b.dataset.slot])
+ }
+ const button=(text,active,action)=>{
+  const b=document.createElement('button');b.textContent=text;b.classList.toggle('active',active);
+  b.setAttribute('aria-pressed',String(active));b.onclick=action;return b
+ };
+ $('classes42').replaceChildren(...Object.keys(SkyfallConfig.classes).map(name=>
+  button(name,group===name,()=>{gunPage=familyOf(SkyfallConfig.classes[name][0]);renderGuns()})));
+ $('shelf42').replaceChildren(...SkyfallConfig.classes[group].map(id=>{
+  const b=button('',base===id,()=>{gunPage=familyOf(id);renderGuns()});
+  const cv=canvasOf(300,92),label=document.createElement('span');
+  drawWeapon(cv,id);label.textContent=shortGun(id);
+  b.append(cv,label);
+  const equipped=['weapon','secondary'].findIndex(k=>baseGun(a[k])===id);
+  if(equipped>=0)b.dataset.held=String(equipped+1);
+  return b
+ }));
+ const skin=$('skin42');
+ skin.replaceChildren(...ids.map(id=>{
+  const w=weapons[id];return new Option(w.evo?'EVO '+w.evo+' · '+w.variant:'Standard',id)
+ }));
+ const saved=read('finish42.'+base,base);
+ skin.value=[a[slot],a[other],saved,base].find(id=>ids.includes(id));
+ const fit=$('fit42');
+ skin.onchange=()=>{
+  const w=weapons[+skin.value];
+  setText($('model42'),shortGun(base));setText($('edition42'),group+'   /   '+w.kind);
+  drawWeapon($('detailGun'),w.id);
+  $('gunstats').replaceChildren(...[[w.damage+(w.pellets>1?'×'+w.pellets:''),'DMG'],[w.mag,'MAG'],[w.reload.toFixed(2)+'s','RELOAD']].map(([v,k])=>{
+   const el=document.createElement('span'),b=document.createElement('b');b.textContent=v;el.append(b,k);return el
+  }));
+  setText($('trait42'),w.powerName||'Standard finish');
+  fit.disabled=a[slot]===w.id;
+  setText(fit,fit.disabled?'Equipped':baseGun(a[other])===base?'Swap slots':slot==='weapon'?'Equip primary':'Equip secondary')
+ };
+ skin.onchange();
+ fit.onclick=()=>{
+  const id=+skin.value;if(!ids.includes(id))return;
+  if(baseGun(a[other])===base)$(other).value=a[slot];
+  $(slot).value=id;
+  save('finish42.'+base,id);
+  save('preset'+activePreset,{weapon:+$('weapon').value,secondary:+$('secondary').value});
+  commit();renderGuns()
+ }
 }
 for(let i=1;i<=3;i++)$('preset'+i).onclick=()=>{
  activePreset=i;save('evoSet',i);const a=loadPair(i);$('weapon').value=a.weapon;$('secondary').value=a.secondary;
  gunPage=familyOf(a[slot]);commit();renderGuns()
 };
-familiesUI.forEach(({base},i)=>{const v=weapons[base];$('familyPick').add(new Option((i+1)+' / '+familiesUI.length+'   '+v.name+'  ·  '+v.kind,i))});
-$('familyPick').onchange=e=>{gunPage=+e.target.value;renderGuns()};
-$('prevFamily').onclick=()=>{gunPage=(gunPage+familiesUI.length-1)%familiesUI.length;renderGuns()};
-$('moreGuns').onclick=()=>{gunPage=(gunPage+1)%familiesUI.length;renderGuns()};
 
 function selectMap(i){
  if(!maps[i])i=0;mapIndex=Number(i);map=useTeamField?maps[i].tdm:maps[i];$('choice').textContent=map.name;
@@ -279,7 +309,7 @@ for(const key of ['drillTarget','lanTarget']){
 }
 $('practiceBombs').checked=read('practiceBombs',true);
 $('practiceBombs').onchange=()=>save('practiceBombs',$('practiceBombs').checked);
-function matchPrefs(){return {target:+$('drillTarget').value,bombs:$('practiceBombs').checked,skill:worldPrefs.skill,bots:worldPrefs.bots,ammo:worldPrefs.infinite,fly:worldPrefs.flight,playerHP:+$('drillHP').value||100,minutes:+$('minutes').value,guns:Math.max(3,+$('gunsMax').value),frags:+$('frags').value}}
+function matchPrefs(){return {target:+$('drillTarget').value,bombs:$('practiceBombs').checked,skill:worldPrefs.skill,bots:worldPrefs.bots,ammo:worldPrefs.infinite,fly:worldPrefs.flight,playerHP:+$('drillHP').value||100,minutes:+$('minutes').value,guns:+$('gunsMax').value,frags:+$('frags').value}}
 function syncAutoReload(){
  const enabled=read('reloadMode',read('autoReload',true)?'auto':'manual')==='auto';$('autoReload').classList.toggle('active',enabled);
  $('autoReload').setAttribute('aria-pressed',String(enabled));$('autoReload').title='Auto reload '+(enabled?'on':'off');
@@ -303,7 +333,7 @@ const pickupMode=$('pickupMode');
 pickupMode.value=read('pickupMode',read('autoLoot',false)?'auto':'manual');
 pickupMode.onchange=()=>{save('pickupMode',pickupMode.value);save('autoLoot',pickupMode.value==='auto')};
 $('mute').onclick=()=>{$('sfx').checked=!$('sfx').checked;$('sfx').onchange();ensureAudio();sound('hit')};
-applyProfile(read('profile',{name:pilotAlias,weapon:1,secondary:4,person:6,hair:11,helmet:4,skin:0,face:2,color:16,suit:0}));selectMap(maps.findIndex(m=>m.name===(soloPick||read('field11','Monastery Run'))));soundIcon();
+applyProfile(read('profile',{name:pilotAlias,weapon:97,secondary:2,person:6,hair:11,helmet:4,skin:0,face:2,color:16,suit:0}));selectMap(maps.findIndex(m=>m.name===(soloPick||read('field11','Monastery Run'))));soundIcon();
 
 function updateOrientation(){stage.classList.toggle('rotated',innerHeight>innerWidth)}
 function stagePoint(e){const r=stage.getBoundingClientRect();return stage.classList.contains('rotated')?{x:e.clientY-r.top,y:r.right-e.clientX}:{x:e.clientX-r.left,y:e.clientY-r.top}}
@@ -520,6 +550,7 @@ function joystick(id,isAim){
   e.stopPropagation();
   e.preventDefault();active=e.pointerId;lastX=e.clientX;lastY=e.clientY;try{el.setPointerCapture(active)}catch{}
   feel=stickProfiles[$('feel').value]||stickProfiles.balanced;
+  if(globalThis.ArenaTune)feel=globalThis.ArenaTune.profile(feel,viewStep);
   const r=el.getBoundingClientRect();
   rotated=stage.classList.contains('rotated');
   cx=r.left+r.width/2;cy=r.top+r.height/2;
@@ -557,7 +588,7 @@ function takeInput(){
  const firing=!!(touch.fire||firePulse||mouseFire||keys.KeyF);
  if(touch.fire&&$('assist').checked)a=stickAngle(aim+(touch.pull||0));
  const flight=!!(keys.KeyW||keys.Space||keys.ArrowUp);
- return {autoLoot:state?.mode==='tdm'||$('pickupMode').value==='auto',autoReload:state?.mode==='tdm'||$('reloadMode').value==='auto',move:touch.move||Number(!!(keys.KeyD||keys.ArrowRight))-Number(!!(keys.KeyA||keys.ArrowLeft)),
+ return {autoLoot:$('pickupMode').value==='auto',autoReload:$('reloadMode').value==='auto',move:touch.move||Number(!!(keys.KeyD||keys.ArrowRight))-Number(!!(keys.KeyA||keys.ArrowLeft)),
   aim:a,jet:flight||!!touch.jet,thrust:flight?1:(touch.thrust||0),
   drop:!!(keys.KeyS||keys.ArrowDown||touch.drop),fire:firing,reload:!!(keys.KeyR||touch.reload||reloadPulse)}
 }
@@ -587,7 +618,7 @@ function resize(){
 
 function setText(el,txt){txt=String(txt);if(el.textContent!==txt)el.textContent=txt}
 let presetUntil=0,presetDeath=-1,presetMatch=null;
-function matchPreset(p){const panel=$('matchPreset');if(!['tdm','teams'].includes(state.mode)||state.winner||paused){panel.hidden=true;return}if(presetMatch!==state.matchId||p.deaths!==presetDeath){presetMatch=state.matchId;presetDeath=p.deaths;presetUntil=performance.now()+3000;panel.replaceChildren();const h=document.createElement('strong');h.textContent='';panel.append(h);for(let i=1;i<=3;i++){const a=loadPair(i);const b=document.createElement('button');b.textContent=i+'  '+weapons[a.weapon].name+' / '+weapons[a.secondary].name;b.title=b.textContent;b.onclick=e=>{e.stopPropagation();queueGear('preset'+a.weapon+':'+a.secondary);presetUntil=0;panel.hidden=true};panel.append(b)}}panel.hidden=showRanks||state.rules.allGuns||performance.now()>=presetUntil||!!p.deaths&&!p.dead;}
+function matchPreset(p){const panel=$('matchPreset');if(!['tdm','teams'].includes(state.mode)||state.winner||paused){panel.hidden=true;return}if(presetMatch!==state.matchId||p.deaths!==presetDeath){presetMatch=state.matchId;presetDeath=p.deaths;presetUntil=performance.now()+3000;panel.replaceChildren();const h=document.createElement('strong');h.textContent='';panel.append(h);for(let i=1;i<=3;i++){const a=loadPair(i);const b=document.createElement('button');b.textContent=i+'  '+shortGun(a.weapon)+' / '+shortGun(a.secondary);b.title=b.textContent;b.onclick=e=>{e.stopPropagation();queueGear('preset'+a.weapon+':'+a.secondary);presetUntil=0;panel.hidden=true};panel.append(b)}}panel.hidden=showRanks||state.rules.allGuns||performance.now()>=presetUntil||!!p.deaths&&!p.dead;}
 let showRanks=false,scoreRound='',finalSeen='',tableKey='';
 function toggleRanks(show){
  showRanks=show;$('standings').hidden=!show;$('scoreboard').setAttribute('aria-expanded',String(show));
@@ -808,10 +839,10 @@ canvas.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button==
 for(const type of ['pointerup','pointercancel'])addEventListener(type,e=>{if(e.pointerType==='mouse')mouseFire=false});
 
 // Dual-gun button: appears beside a gun on the ground, or while two guns are held.
-const dualBtn=document.createElement('button');dualBtn.hidden=true;
+const dualBtn=document.createElement('button');dualBtn.id='dual42';dualBtn.hidden=true;
 dualBtn.style.cssText='position:absolute;right:22%;top:42%;z-index:6;pointer-events:auto;touch-action:none;padding:8px 14px;border-radius:12px;border:2px solid #ffdc57;background:#0c1926dd;color:#fff;font:700 14px Arial';
 $('hud').append(dualBtn);
 dualBtn.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();queueGear('dual')});
 setInterval(()=>{const p=state?.players?.[0];if(!p||p.dead){dualBtn.hidden=true;return}
  const near=state.items?.some(v=>v.kind==='gun'&&weapons[v.weapon]?.model!=='cutter'&&(p.x-v.x)**2+(p.y-v.y)**2<4624);
- dualBtn.hidden=p.off==null&&!near;dualBtn.textContent=p.off==null?'2 GUN':'1 GUN'},150);
+ dualBtn.hidden=paused||editing||showRanks||p.off==null&&!near;dualBtn.textContent=p.off==null?'Dual +':'Single'},150);

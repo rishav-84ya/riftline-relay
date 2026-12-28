@@ -1,12 +1,12 @@
 (function(root){
 'use strict';
-const {weapons,maps,avatars,equipment,squads}=root.SkyfallConfig;
+const {activeIds,baseOf,arsenal,weapons,maps,avatars,equipment,squads}=root.SkyfallConfig;
 const {step}=root.ArenaPhysics;
 const rooms=new Map(), colors=avatars.colors, W=2880,H=1440,DT=1/120;
 const teamModes=new Set(['teams','tdm','royal','teamSurvival']);
 function randomId(n){let out='';for(let i=0;i<n;i++)out+=Math.floor(Math.random()*16).toString(16);return out;}
 function index(v,arr){return Number.isInteger(v)&&v>=0&&v<arr.length?v:0}
-function profile(v={}){if(!v||typeof v!=='object')v={};return {person:index(v.person,avatars.people),hair:index(v.hair,avatars.hairs),skin:index(v.skin,avatars.skins),dye:index(v.dye,avatars.dyes),face:index(v.face,avatars.faces),bag:index(v.bag,avatars.bags),color:index(v.color,avatars.colors),helmet:index(v.helmet,avatars.helmets),suit:index(v.suit,avatars.suits),weapon:index(v.weapon,weapons),secondary:index(v.secondary,weapons)}}
+function profile(v={}){if(!v||typeof v!=='object')v={};return {person:index(v.person,avatars.people),hair:index(v.hair,avatars.hairs),skin:index(v.skin,avatars.skins),dye:index(v.dye,avatars.dyes),face:index(v.face,avatars.faces),bag:index(v.bag,avatars.bags),color:index(v.color,avatars.colors),helmet:index(v.helmet,avatars.helmets),suit:index(v.suit,avatars.suits),weapon:activeIds.has(v.weapon)?v.weapon:97,secondary:activeIds.has(v.secondary)?v.secondary:2}}
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const rand=(a,b)=>a+Math.random()*(b-a);
 const code=()=>randomId(6).toUpperCase();
@@ -31,10 +31,13 @@ function spawn(p){
  const chosen=teamSpawn?spots.slice().sort((a,b)=>(Math.hypot(a.x-teamSpawn[0],a.y-teamSpawn[1])-a.score*.15)-(Math.hypot(b.x-teamSpawn[0],b.y-teamSpawn[1])-b.score*.15))[0]:nearbyZombie||(p.room.practice&&!p.bot&&!p.deaths?spots.find(v=>v.x>540&&v.x<1230&&v.y>420&&v.y<1000):null)||spots.sort((a,b)=>b.score-a.score)[0];
  const {x,y}=chosen;
  Object.assign(p,{boost:0,falling:0,swapLock:0,rescue:0,rush:0,fury:0,zoneHit:0,infiniteFly:p.room.rules.fly,x,y,prevX:x,prevY:y,vx:0,vy:0,maxHp:p.zombie?100:(p.room.practice&&p.bot?100:p.room.rules.playerHP||100),hp:p.zombie?100:(p.room.practice&&p.bot?100:p.room.rules.playerHP||100),fuel:100,exhausted:false,stride:0,
-  weapon:p.loadout,ammo:weapons[p.loadout].mag,spare:p.room.rules.guns>1?p.secondary:-1,spareAmmo:p.room.rules.guns>1?weapons[p.secondary].mag:0,slot:0,reserve:p.room.rules.guns>=3&&p.loadout!==0&&p.secondary!==0?[{weapon:0,ammo:weapons[0].mag}]:[],grenadeLimit:p.room.rules.frags,cutterLock:Math.max(0,p.cutterLock||0),tossLock:0,
+  weapon:p.loadout,ammo:weapons[p.loadout].mag,spare:p.room.rules.guns>1?p.secondary:-1,spareAmmo:p.room.rules.guns>1?weapons[p.secondary].mag:0,slot:0,reserve:p.room.rules.guns>=3&&baseOf(p.loadout)!==0&&baseOf(p.secondary)!==0?[{weapon:0,ammo:weapons[0].mag}]:[],grenadeLimit:p.room.rules.frags,cutterLock:Math.max(0,p.cutterLock||0),tossLock:0,
   trigger:false,buffer:0,reload:0,cool:0,shield:1.6,ground:true,inventory:Object.fromEntries(Object.entries(equipment).map(([k,v])=>[k,k==='grenade'?p.room.rules.frags:v.count])),
   powerClock:12,powerUsed:false,streak:0,dead:0,aim:x<p.room.map.width/2?0:Math.PI,jet:false,crouch:false,drop:0,shotSeq:0,think:0,lift:false,brain:null,floodClock:0});
- if(p.room.rules.allGuns)pack(p,weapons.filter(w=>w.id!==p.weapon).map(w=>({weapon:w.id,ammo:w.mag})));
+ if(p.room.rules.allGuns){
+  const ids=[p.secondary,...arsenal.map(f=>f.base).filter(id=>id!==baseOf(p.weapon)&&id!==baseOf(p.secondary))];
+  pack(p,ids.map(weapon=>({weapon,ammo:weapons[weapon].mag})))
+ }
  if(p.room.rules.bombs)p.inventory.grenade=Math.max(1,p.inventory.grenade);
 }
 // The current slot is live. Store the remaining slots in next-cycle order.
@@ -53,7 +56,7 @@ function rotate(p,n=1){
 }
 function limits(raw={}){
  const check=(v,lo,hi,d)=>Number.isInteger(v)&&v>=lo&&v<=hi?v:d;
- return {target:[40,80,120,160,200,240,280,320].includes(raw?.target)?raw.target:0,playerHP:[100,150,200,300,500,1000].includes(raw?.playerHP)?raw.playerHP:100,maxPlayers:check(raw?.maxPlayers,2,10,10),ammo:raw?.ammo===true,fly:raw?.fly===true,bombs:raw?.bombs===true,allGuns:raw?.allGuns===true,minutes:check(raw?.minutes,1,60,3),guns:raw?.allGuns===true?weapons.length:check(raw?.guns,1,4,2),frags:check(raw?.frags,0,12,3)}
+ return {target:[40,80,120,160,200,240,280,320].includes(raw?.target)?raw.target:0,playerHP:[100,150,200,300,500,1000].includes(raw?.playerHP)?raw.playerHP:100,maxPlayers:check(raw?.maxPlayers,2,10,10),ammo:raw?.ammo===true,fly:raw?.fly===true,bombs:raw?.bombs===true,allGuns:raw?.allGuns===true,minutes:check(raw?.minutes,1,60,3),guns:raw?.allGuns===true?arsenal.length:check(raw?.guns,1,4,2),frags:check(raw?.frags,0,12,3)}
 }
 function gatesFor(mapIndex){return (maps[mapIndex].gates||[]).map(([x,y,w,h,period,openDuration],id)=>({id,block:[x,y,w,h],period,openDuration,elapsed:0,open:false}))}
 function roomMap(mapIndex,gates,mode){
@@ -61,7 +64,7 @@ function roomMap(mapIndex,gates,mode){
  map.platforms.pads=base.platforms.pads;map.platforms.water=base.platforms.water;map.platforms.zones=base.zones;map.platforms.width=base.width;map.platforms.height=base.height;for(const gate of gates)if(!gate.open)map.platforms.push(gate.block);
  return map
 }
-function player(r,name,bot=false,appearance={}){const av=profile(appearance);if(bot){av.person=(r.next*5+2)%avatars.people.length;av.color=(r.next+1)%colors.length;av.weapon=(r.next*7+r.mapIndex*3)%weapons.length;av.face=r.next%10;av.bag=(r.next+1)%12;av.helmet=(r.next*3)%14;av.suit=r.next%14;av.hair=11;av.skin=r.next%10;av.dye=r.next%12}const p={id:token(),voiceId:code()+code(),name,bot,color:colors[av.color],person:av.person,skin:av.skin,dye:av.dye,hair:av.hair,helmet:av.helmet,suit:av.suit,face:av.face,bag:av.bag,weapon:av.weapon,loadout:av.weapon,secondary:av.secondary===av.weapon?(av.weapon===9?0:9):av.secondary,commandAck:0,commandMessage:"",room:r,kills:0,deaths:0,last:Date.now(),input:{},signals:[]};r.next++;spawn(p);r.players.set(p.id,p);return p}
+function player(r,name,bot=false,appearance={}){const av=profile(appearance);if(bot){av.person=(r.next*5+2)%avatars.people.length;av.color=(r.next+1)%colors.length;av.weapon=arsenal[(r.next*7+r.mapIndex*3)%arsenal.length].base;av.face=r.next%10;av.bag=(r.next+1)%12;av.helmet=(r.next*3)%14;av.suit=r.next%14;av.hair=11;av.skin=r.next%10;av.dye=r.next%12}const p={id:token(),voiceId:code()+code(),name,bot,color:colors[av.color],person:av.person,skin:av.skin,dye:av.dye,hair:av.hair,helmet:av.helmet,suit:av.suit,face:av.face,bag:av.bag,weapon:av.weapon,loadout:av.weapon,secondary:baseOf(av.secondary)===baseOf(av.weapon)?(baseOf(av.weapon)===9?0:9):av.secondary,commandAck:0,commandMessage:"",room:r,kills:0,deaths:0,last:Date.now(),input:{},signals:[]};r.next++;spawn(p);r.players.set(p.id,p);return p}
 function newRoom(practice,mapIndex,opts){const rules=limits(opts),mi=index(mapIndex,maps),gates=gatesFor(mi);let k;do{k=code()}while(rooms.has(k));const r={version:7,uniforms:squads.bands(),alpha:1,acc:0,code:k,practice,mapIndex:mi,map:roomMap(mi,gates),gates,messages:[],feed:[],eventSeq:0,format:"auto",scores:[0,0],mode:"solo",players:new Map(),bullets:[],effects:[],items:[],devices:[],lootClock:10,next:0,rules,time:rules.minutes*60,winner:null,reset:0};resetZone(r);rooms.set(k,r);return r;}
 // Route around solid geometry. The navigation grid is shared by all bots on a map.
 const routes=new WeakMap();
@@ -366,7 +369,7 @@ function well(r,p,i){
 }
 
 function command(r,p,c,chosen){
- if(/^preset\d{1,3}:\d{1,3}$/.test(c)&&teamModes.has(r.mode)&&!r.rules.allGuns){const [a,b]=c.slice(6).split(':').map(Number);if(!weapons[a]||!weapons[b]||a===b)return;p.buffer=0;p.loadout=a;p.secondary=b;if(!p.dead){p.weapon=a;p.ammo=weapons[a].mag;p.spare=r.rules.guns>1?b:-1;p.spareAmmo=weapons[b].mag;p.slot=0;p.reserve=r.rules.guns>=3&&a!==0&&b!==0?[{weapon:0,ammo:weapons[0].mag}]:[];p.reload=0}return}
+ if(/^preset\d{1,3}:\d{1,3}$/.test(c)&&teamModes.has(r.mode)&&!r.rules.allGuns){const [a,b]=c.slice(6).split(':').map(Number);if(!activeIds.has(a)||!activeIds.has(b)||baseOf(a)===baseOf(b))return;p.buffer=0;p.loadout=a;p.secondary=b;if(!p.dead){p.weapon=a;p.ammo=weapons[a].mag;p.spare=r.rules.guns>1?b:-1;p.spareAmmo=weapons[b].mag;p.slot=0;p.reserve=r.rules.guns>=3&&baseOf(a)!==0&&baseOf(b)!==0?[{weapon:0,ammo:weapons[0].mag}]:[];p.reload=0}return}
  if(c==='extendKills'){
   if((!r.practice&&p!==r.players.values().next().value)||r.mode!=='tdm'||!r.rules.target||r.winner)return;
   r.rules.target=r.rules.target===320?0:r.rules.target+40;
@@ -377,7 +380,7 @@ function command(r,p,c,chosen){
   const n=c==='extend5'?5:1;if(r.zone?.final){p.commandMessage='Final stand';return}r.time+=n*60;r.duration+=n*60;p.commandMessage='+'+n+' min';return
  }
  if(r.rules.allGuns&&/^equip[0-9]{1,3}$/.test(c)){
-  const id=Number(c.slice(5)),n=stash(p).findIndex(v=>v.weapon===id);
+  const id=Number(c.slice(5)),n=stash(p).findIndex(v=>baseOf(v.weapon)===id);
   if(n>=0){rotate(p,n+1);p.commandMessage=weapons[id].name+' equipped'}
   return
  }
@@ -758,7 +761,7 @@ function tick(r){
  }
  projectiles(r);updateEquipment(r);results(r);
 }
-function state(r,p){return {restart:r.reset,hazard:r.hazard,floodY:r.floodY,zone:r.zone,matchId:r.matchId||(r.matchId=token()),victor:r.victor,stats:{hits:p.hits,headshots:p.headshots,best:p.best},rules:r.rules,wave:r.wave,mvp:r.mvp,mode:r.mode,scores:r.scores,stepped:r.stepped,room:r.code,you:p.id,practice:r.practice,mapIndex:r.mapIndex,difficulty:r.map.difficulty,commandAck:p.commandAck,commandMessage:p.commandMessage,items:r.items,devices:r.devices,gates:(r.gates||[]).map(g=>({id:g.id,x:g.block[0],y:g.block[1],w:g.block[2],h:g.block[3],open:g.open,seconds:Math.max(0,g.open?g.period-g.elapsed:g.period-g.openDuration-g.elapsed)})),messages:r.messages,feed:r.feed,voiceId:p.voiceId,time:Math.max(0,r.time),winner:r.winner,reset:r.reset,players:[...r.players.values()].map(q=>({boost:q.boost,falling:q.falling,rush:q.rush,fury:q.fury,rescue:q.rescue,infiniteFly:q.infiniteFly,streak:q.streak,zombie:q.zombie,team:q.team,id:q===p?'you':q.voiceId,voiceId:q.voiceId,voice:q.voice===true,face:q.face,bag:q.bag,person:q.person,skin:q.skin,dye:q.dye,hair:q.hair,helmet:q.helmet,suit:q.suit,weapon:q.weapon,off:weapons[q.weapon]&&!q.zombie&&!['katana','cutter'].includes(weapons[q.weapon].model)?q.off?.weapon:undefined,shotSeq:q.shotSeq,cool:q===p?q.cool:0,offCool:q===p?q.offCool||0:0,offAmmo:q===p?q.off?.ammo:0,cutterLock:q.cutterLock,crouch:q.crouch,ground:q.ground,drop:q.drop,launch:q.launch,exhausted:q.exhausted,name:q.name,bot:q.bot,color:q.color,x:q.prevX+(q.x-q.prevX)*r.alpha,y:q.prevY+(q.y-q.prevY)*r.alpha,stride:q.stride,slot:q.slot,carried:q.weapon<0?0:1+Number(q.spare>=0)+q.reserve.length,grenadeLimit:q.grenadeLimit,spare:q.spare,spareAmmo:q.spareAmmo,vx:q.vx,vy:q.vy,hp:q.hp,maxHp:q.maxHp||100,fuel:q.fuel,ammo:q.ammo,inventory:q===p?q.inventory:undefined,reload:q.reload,shield:q.shield,dead:q.dead,aim:q.aim,jet:q.jet,kills:q.kills,deaths:q.deaths})),bullets:r.bullets.map(({x,y,color,vx,vy,kind,life,tint,style,bounces,trace,shooter,hand})=>({x,y,color,vx,vy,kind,life,tint,style,bounces,trace,shooter,hand})),effects:r.effects}}
+function state(r,p){return {restart:r.reset,hazard:r.hazard,floodY:r.floodY,zone:r.zone,matchId:r.matchId||(r.matchId=token()),victor:r.victor,stats:{hits:p.hits,headshots:p.headshots,best:p.best},rules:r.rules,wave:r.wave,mvp:r.mvp,mode:r.mode,scores:r.scores,stepped:r.stepped,room:r.code,you:p.id,practice:r.practice,mapIndex:r.mapIndex,difficulty:r.map.difficulty,commandAck:p.commandAck,commandMessage:p.commandMessage,items:r.items,devices:r.devices,gates:(r.gates||[]).map(g=>({id:g.id,x:g.block[0],y:g.block[1],w:g.block[2],h:g.block[3],open:g.open,seconds:Math.max(0,g.open?g.period-g.elapsed:g.period-g.openDuration-g.elapsed)})),messages:r.messages,feed:r.feed,voiceId:p.voiceId,time:Math.max(0,r.time),winner:r.winner,reset:r.reset,players:[...r.players.values()].map(q=>({boost:q.boost,falling:q.falling,rush:q.rush,fury:q.fury,rescue:q.rescue,infiniteFly:q.infiniteFly,streak:q.streak,zombie:q.zombie,team:q.team,id:q===p?'you':q.voiceId,voiceId:q.voiceId,voice:q.voice===true,face:q.face,bag:q.bag,person:q.person,skin:q.skin,dye:q.dye,hair:q.hair,helmet:q.helmet,suit:q.suit,weapon:q.weapon,off:weapons[q.weapon]&&!q.zombie&&!['katana','cutter'].includes(weapons[q.weapon].model)?q.off?.weapon:undefined,shotSeq:q.shotSeq,cool:q===p?q.cool:0,offCool:q===p?q.offCool||0:0,offAmmo:q===p?q.off?.ammo:0,cutterLock:q.cutterLock,crouch:q.crouch,ground:q.ground,drop:q.drop,launch:q.launch,exhausted:q.exhausted,name:q.name,bot:q.bot,color:q.color,x:q.prevX+(q.x-q.prevX)*r.alpha,y:q.prevY+(q.y-q.prevY)*r.alpha,stride:q.stride,extraSlots:q===p&&!r.rules.allGuns&&q.reserve.length?q.reserve.map(v=>v.weapon):undefined,slot:q.slot,carried:q.weapon<0?0:1+Number(q.spare>=0)+q.reserve.length,grenadeLimit:q.grenadeLimit,spare:q.spare,spareAmmo:q.spareAmmo,vx:q.vx,vy:q.vy,hp:q.hp,maxHp:q.maxHp||100,fuel:q.fuel,ammo:q.ammo,inventory:q===p?q.inventory:undefined,reload:q.reload,shield:q.shield,dead:q.dead,aim:q.aim,jet:q.jet,kills:q.kills,deaths:q.deaths})),bullets:r.bullets.map(({x,y,color,vx,vy,kind,life,tint,style,bounces,trace,shooter,hand})=>({x,y,color,vx,vy,kind,life,tint,style,bounces,trace,shooter,hand})),effects:r.effects}}
 
 // The local match advances on the render clock. No independent polling timer or prediction.
 function runFrame(r,elapsed){
@@ -832,7 +835,7 @@ function addPilot(r,data,key,now){
  const base=raw.replace(/[\x00-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]/gu,'').trim().slice(0,18)||'Pilot';
  let name=base;
  for(let n=2;roster.some(q=>q.name===name);n++)name=base.slice(0,15)+' '+n;
- const av=profile(data.profile);av.secondary=index(data.profile?.secondary,weapons);
+ const av=profile(data.profile);
  const p=player(r,name,false,av);p.secret=key;p.last=now;
  if(roster.some(q=>q.color===p.color))p.color=colors.find(c=>!roster.some(q=>q.color===c));
  return p;

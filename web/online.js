@@ -59,7 +59,7 @@ for(const id of ['freeAmmo','freeFly','freeBombs','allGuns']){
 }
 $('lanHP').value=String(read('lanHP',100));$('lanHP').onchange=()=>save('lanHP',+$('lanHP').value);
 function lanPrefs(){
- return {...matchPrefs(),target:+$('lanTarget').value,playerHP:+$('lanHP').value||100,minutes:+$('lanTime').value,guns:Math.max(3,+$('lanGuns').value),frags:+$('lanFrags').value,maxPlayers:+$('maxPlayers').value,ammo:$('freeAmmo').checked,fly:$('freeFly').checked,bombs:$('freeBombs').checked,allGuns:$('allGuns').checked}
+ return {...matchPrefs(),target:+$('lanTarget').value,playerHP:+$('lanHP').value||100,minutes:+$('lanTime').value,guns:+$('lanGuns').value,frags:+$('lanFrags').value,maxPlayers:+$('maxPlayers').value,ammo:$('freeAmmo').checked,fly:$('freeFly').checked,bombs:$('freeBombs').checked,allGuns:$('allGuns').checked}
 }
 function openRoomOptions(editing=false){
  editingRoom=editing;returnToRoom=!editing;openPage('roomOptions');
@@ -78,7 +78,7 @@ function openRoomOptions(editing=false){
  if(!editing){$('lanTime').value=$('minutes').value;$('lanGuns').value=$('gunsMax').value;$('lanFrags').value=$('frags').value}
  $('roomSides').hidden=!fixed;if(fixed)renderSides('room');
  thumbnail('roomMapPreview');setText($('roomMapName'),map.name);
- setText($('capHint'),fixed?'Team count and squad sizes set room capacity.':'All guns equips every weapon at spawn.');
+ setText($('capHint'),fixed?'Team count and squad sizes set room capacity.':'All guns gives you one of each model.');
  ruleLocks()
 }
 $('options').onclick=()=>openRoomOptions(false);
@@ -167,12 +167,12 @@ function chooseNet(mode,peer=false){
  document.querySelector('.hostPanel h3').textContent=online?'Create online room':'Create local room';
  document.querySelector('.joinPanel h3').textContent=online?'Join online room':'Join local room';
  document.querySelector('.joinGuide').textContent=online?'Play from anywhere with internet. Enter your friend’s six-digit PIN.':'Join the host’s hotspot or the same Wi-Fi, then enter the six-digit PIN.';
- showOnline();$('pageTitle').textContent=online?'Online · V41 server':'Play locally'
+ showOnline();$('pageTitle').textContent=online?'Online · V42 server':'Play locally'
 }
 friendButton('Play online · Server',()=>chooseNet('online'));
 const preview=document.createElement('details');
 preview.style.cssText='flex-shrink:0;width:min(90%,360px);color:#c4d9eb;font:14px/1.4 system-ui;text-align:center';
-preview.innerHTML='<summary>V41 test server · Change address</summary><label>Use the same preview on both phones<input id="preview41" type="url" spellcheck="false" aria-label="Cloudflare preview URL" style="display:block;width:100%;font:14px system-ui;padding:8px;user-select:text"></label><button type="button" class="plate">Save server</button><div role="status"></div>';
+preview.innerHTML='<summary>V42 test server · Change address</summary><label>Use the same preview on both phones<input id="preview41" type="url" spellcheck="false" aria-label="Cloudflare preview URL" style="display:block;width:100%;font:14px system-ui;padding:8px;user-select:text"></label><button type="button" class="plate">Save server</button><div role="status"></div>';
 const endpoint=preview.querySelector('input');
 endpoint.value='https://'+CloudMatch.host();
 preview.querySelector('button').onclick=()=>{
@@ -188,7 +188,7 @@ $('playOnline').onclick=()=>{if(room)showOnline();else friendMenu.hidden=false};
 const sharePin=document.createElement('button');sharePin.className='plate';sharePin.textContent='Copy WhatsApp invite';
 $('invite').after(sharePin);
 sharePin.onclick=async()=>{
- const text='Join my Riftline room! Open Riftline > Play with friend > '+LocalMatch.inviteMode()+' > enter PIN '+room.code;
+ const text='Join my Riftline room! Open Riftline > Multiplayer > '+LocalMatch.inviteMode()+' > enter PIN '+room.code;
  try{await navigator.clipboard.writeText(text)}catch{const t=document.createElement('textarea');t.value=text;document.body.append(t);t.select();const ok=document.execCommand('copy');t.remove();if(!ok){statusText('roomStatus','Send this PIN: '+room.code);return}}
  statusText('roomStatus','Copied. Paste it in WhatsApp.')
 };
@@ -774,7 +774,11 @@ window.RiftRate=(()=>{
     window.addEventListener('resize',()=>{if(readout&&!readout.hidden)place(readout)});
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
-  return {panel,frame,rate,automatic:()=>auto,update(){updates++}}
+  return {panel,frame,rate,getCap:()=>cap,setCap(n){
+    if(![-1,0,30,45,60,90,120].includes(n))return;
+    cap=n;deadline=last=span=good=slow=0;samples.length=0;
+    try{localStorage.setItem('rift.fps38',cap)}catch{}
+  },automatic:()=>auto,update(){updates++}}
 })();
 
 

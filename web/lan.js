@@ -141,7 +141,7 @@ const LocalMatch=(()=>{
     command:typeof i.command==='string'?i.command.slice(0,20):'',commandId:i.commandId};
   }
   if(r.stage==='playing'&&now-r.now>=9)E.advance(r,controls,now);
-  const v={protocol:40,stamp:p.stamp,rules:r.rules,format:r.format,uniforms:r.uniforms,limit,code:r.code,host:p.secret===hostKey,
+  const v={protocol:42,stamp:p.stamp,rules:r.rules,format:r.format,uniforms:r.uniforms,limit,code:r.code,host:p.secret===hostKey,
    mapIndex:r.mapIndex,mode:r.mode,phase:r.stage,round:r.round,addresses,
    roster:r.stage==='playing'?undefined:list().map((q,i)=>({name:q.name,person:q.person,wants:q.wants,hair:q.hair,dye:q.dye,skin:q.skin,face:q.face,bag:q.bag,helmet:q.helmet,suit:q.suit,
     color:q.color,weapon:0,me:p===q,host:q.secret===hostKey,
@@ -197,7 +197,7 @@ const LocalMatch=(()=>{
  window.receiveLan=(raw,busy=false)=>{
   try{
    const d=JSON.parse(raw);
-   if(d.action==='join'&&d.protocol!==40)return JSON.stringify(fail('Install the same Riftline build on all phones.'));
+   if(d.action==='join'&&d.protocol!==42)return JSON.stringify(fail('Install the same Riftline build on all phones.'));
    if(!['join','leave','sync'].includes(d.action))return JSON.stringify(fail('Unknown action',403));
    const v=handle(d);
    if(busy&&d.riftTag&&v.state)return JSON.stringify(fail('Network busy',429));
@@ -238,8 +238,8 @@ const LocalMatch=(()=>{
     const direct=action==='sync'&&data.riftTag&&DirectLAN.active();
     const timer=setTimeout(()=>{pending.delete(id);resolve(fail('Host timed out.',503))},direct?475:9000);
     pending.set(id,result=>{clearTimeout(timer);resolve(result)});
-    let body=JSON.stringify({...data,action,protocol:40});
-    if(data.offer38&&body.length>2900)body=JSON.stringify({...data,offer38:undefined,action,protocol:40});
+    let body=JSON.stringify({...data,action,protocol:42});
+    if(data.offer38&&body.length>2900)body=JSON.stringify({...data,offer38:undefined,action,protocol:42});
     if(direct&&DirectLAN.send(id,body))return;
     Phone.request(id,clientIP,body,action==='leave')
    });
@@ -248,7 +248,7 @@ const LocalMatch=(()=>{
      DirectLAN.start(false);
    if(v.answer38)DirectLAN.accept(v.answer38)
   }
-  if(action==='join'&&!v.error&&v.protocol!==40)throw Error('Install the same Riftline build on all phones.');
+  if(action==='join'&&!v.error&&v.protocol!==42)throw Error('Install the same Riftline build on all phones.');
   if(action==='join'&&!v.error)clientIP=netMode==='local'?v.hostAddress||v.addresses?.split(' / ')[0]||'':String(data.code);
   if(v.error)throw Object.assign(Error(v.error),{status:v.status});
   return v

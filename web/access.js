@@ -31,7 +31,7 @@ async function authenticate(name,pin,create){
 async function enterWorld(account){
  pilotAlias=account.name;playerPrefix='rift22.'+account.id+'.';
  const access=document.getElementById('access');
- for(const f of ['config','physics','engine','art','dam','operator','career','goals','play','controls','predict','direct','wire','cloud','lan','online','dashboard']){
+ for(const f of ['config','physics','engine','art','dam','operator','career','goals','play','controls','predict','direct','wire','cloud','lan','online','dashboard','interface']){
   await new Promise((ok,no)=>{
    const script=document.createElement('script');script.src='./'+f+'.js?v=290';script.onload=ok;script.onerror=()=>no(Error('Failed to load '+f));document.body.append(script)
   })

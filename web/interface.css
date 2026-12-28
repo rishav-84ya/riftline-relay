@@ -1,0 +1,148 @@
+/* V42. Landscape units follow the stage, including rotated phones. */
+#arena42 #stage{--warm:#cbfa65;--line:#334152;--pale:white;--panel:#131f2f;--ice:#85cbff;--hint:#afc0d3;--body:clamp(11px,min(1.85cqw,3.45cqh),21px);--mini:clamp(10px,min(1.6cqw,2.9cqh),17px)}
+#arena42 #access:after{background:linear-gradient(90deg,#0710221c 24%,#070f1d44 45%,#091121 64%),linear-gradient(0deg,#070c19f5,transparent 60%)}
+#arena42 #access .intro b{font-style:normal;line-height:.94;letter-spacing:-.055em}
+#arena42 #authForm{border-left:1px solid #abc3ea35;padding-left:3cqw}
+#arena42 #authForm :is(input,select,#guest){background:#152235;border:1px solid var(--line);box-shadow:none}
+#arena42 #stage #lobby #missionHub{grid-template-columns:22% 1fr 26%;grid-template-rows:1fr 22%;gap:3cqh 2cqw;padding:4.5cqh 3cqw 4.5cqh 2cqw}
+#arena42 #stage #backdrop{animation:none}
+#arena42 #backdrop:after{background:linear-gradient(90deg,#071124ed 0%,#081426d1 19%,#09142330 46%),linear-gradient(0deg,#060d19fc,#060d1977 55%,transparent)}
+#arena42 #stage #lobby #missionHub nav{grid-area:1/1/3/2;flex-direction:column;gap:1.7cqh;background:#0b1526e8;border:1px solid #5262796b;border-radius:2.5cqh;padding:2cqh 1cqw}
+#arena42 #stage #lobby #home #missionHub nav button{flex:1!important;max-height:14cqh!important;min-width:0!important;width:100%!important;border-radius:1.5cqh!important;font-size:var(--body)!important;background:#192839!important;border:1px solid #394858!important;justify-content:start!important;padding:0 1.2cqw!important;gap:1cqw!important}
+#arena42 #stage #lobby #home #missionHub nav #profileLink{background:none!important;border:none!important;padding:0!important;margin-bottom:2cqh!important}
+#arena42 #stage #lobby #home #missionHub nav #mute{margin-top:auto!important;justify-content:center!important;max-height:10cqh!important}
+#arena42 #stage #lobby #home #missionHub nav button[data-page]:not(#profileLink):before{content:''!important;display:block!important;position:static!important;width:.48cqw!important;height:4cqh!important;background:var(--warm)!important;border-radius:2px!important}
+#arena42 #stage #missionHub #callsign,#arena42 #stage #missionHub #record{max-width:10cqw!important;font-size:var(--mini)!important;overflow:hidden;text-overflow:ellipsis}
+#arena42 #missionHub .destination{grid-area:1/2/2/4;align-self:end;padding:0 0 3cqh 1cqw}
+#arena42 #stage #missionHub #locationName{font-size:min(6.5cqw,11cqh);letter-spacing:-.04em}
+#arena42 #stage #lobby #home #missionHub #mapShortcut{border:1px solid #cedcff88!important;background:#071629c9!important;color:white!important}
+#arena42 #missionHub .assignment{grid-area:1/3;align-self:start;background:#0a172cee;padding:2.3cqh 1.4cqw;backdrop-filter:none}
+#arena42 #missionHub .assignment b{font-size:var(--body)}
+#arena42 #missionHub .hubFoot{grid-area:2/2/3/4}
+#arena42 #stage #lobby #home #missionHub .hubFoot :is(#practice,#playOnline,#choose){width:auto!important;flex:1!important;min-width:0!important;gap:.9cqw!important;font-size:min(2.3cqw,4cqh)!important;padding:0 1cqw!important}
+#arena42 #stage #lobby #home #missionHub .hubFoot #playOnline{order:3;flex:1.25!important;background:var(--warm)!important;color:#0c151b!important}
+#arena42 #stage #lobby #home #missionHub .hubFoot #playOnline i{color:inherit!important}
+#arena42 #stage #lobby #home #missionHub .hubFoot #practice{background:#e4edfd!important}
+#arena42 #stage #lobby #home #missionHub .hubFoot #choose{background:#172336!important}
+#arena42 #stage #missionHub #currentMap{width:8cqw!important;height:73%!important}
+#arena42 #stage #missionHub #choice{font-size:var(--mini)!important;max-width:10cqw!important;white-space:normal!important}
+#arena42 #stage #lobby #overlay{background:linear-gradient(115deg,#0c1524 45%,#12243a)!important;padding:2.2cqh 3cqw 3cqh!important;gap:2.25cqh!important;border:0;border-radius:0}
+#arena42 #stage #overlay header{background:none;box-shadow:none;border-radius:0;padding:0 0 1cqh;height:12.5cqh!important}
+#arena42 #stage #overlay h2{border-left:.6cqw solid var(--warm);padding-left:1.1cqw}
+#arena42 #stage #lobby #overlay :is(button:not(.swatch),input,select){border-radius:1.5cqh!important;box-shadow:none!important;text-transform:none!important}
+#arena42 #stage #lobby #overlay button.active,#arena42 #stage #lobby #overlay #fit42{background:var(--warm)!important;color:#0b1521!important}
+#arena42 #stage #lobby #overlay #guns:not([hidden]){display:grid!important;grid-template-columns:15% 1fr 31%;grid-template-rows:12cqh minmax(0,1fr);gap:1.7cqh 1.1cqw;flex:1;padding:0}
+#arena42 #stage #lobby #overlay #guns button{height:100%;font-size:var(--body)!important}
+#arena42 #stage #lobby #overlay #guns #kits42{grid-area:1/1/2/3;display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:1cqw}
+#arena42 #guns #kits42 [data-slot]{flex-direction:column;gap:.45cqh}
+#arena42 #guns #kits42 [data-slot] span{font-size:var(--mini);opacity:.8}
+#arena42 #stage #guns #presetBar{gap:.42cqw}
+#arena42 #stage #lobby #overlay #guns #presetBar button{font-size:var(--mini)!important;padding:0;flex:1}
+#arena42 #stage #lobby #overlay #guns #classes42{grid-area:2/1;display:grid;grid-template-rows:repeat(6,1fr);gap:1cqh}
+#arena42 #stage #lobby #overlay #guns #shelf42{grid-area:2/2;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:31.9%;gap:2% .9cqw}
+#arena42 #stage #lobby #overlay #guns #shelf42 button{position:relative;display:grid;grid-template-rows:minmax(0,1fr) auto;grid-template-columns:100%;justify-items:center;padding:1.1cqh;background:linear-gradient(155deg,#213248,#142033)!important;color:white!important;border:1px solid #30445c!important}
+#arena42 #stage #lobby #overlay #guns #shelf42 button.active{border-color:var(--warm)!important;background:linear-gradient(135deg,#2b443e,#172932)!important;color:var(--warm)!important}
+#arena42 #stage #lobby #overlay #guns #shelf42 button[data-held]:after{content:attr(data-held)!important;position:absolute!important;inset:.8cqh auto auto .5cqw!important;display:grid!important;place-items:center;width:4.6cqh;height:4.6cqh;background:var(--warm);color:#111a25;border-radius:1cqh;font-size:var(--mini)}
+#arena42 #guns #shelf42 canvas,#arena42 #guns #detailGun{height:100%;width:100%;object-fit:contain;min-height:0}
+#arena42 #stage #lobby #overlay #guns #detail42{grid-area:1/3/3/4;display:grid;grid-template-rows:auto auto 1fr auto auto auto 9cqh 11cqh;gap:.75cqh;padding:2.1cqh 1.4cqw;background:#101d30;border:1px solid #34506b;border-radius:2cqh;font-size:var(--mini);align-items:center}
+#arena42 #guns #model42{font-size:5.4cqh}
+#arena42 #guns #edition42{letter-spacing:.1em;text-transform:uppercase;font-weight:bold}
+#arena42 #stage #guns #gunstats{display:flex;justify-content:space-around;padding:1.3cqh 0;border-block:1px solid #314157;color:#afc0d3;font:700 var(--mini) Arial;text-align:center}
+#arena42 #guns #gunstats b{display:block;color:white;font-size:var(--body);margin-bottom:.6cqh}
+#arena42 #stage #guns #detail42 label{margin-top:1.1cqh;font-size:var(--mini)}
+#arena42 #stage #guns #detail42 select{width:100%;height:9cqh;min-height:0;margin:0;font:700 var(--body) Arial;padding:0 .6cqw}
+#arena42 #guns #trait42{color:var(--ice);line-height:1.25}
+#arena42 #stage #lobby #overlay #guns #fit42:disabled{opacity:1;background:#243c39!important;color:var(--warm)!important}
+#arena42 #stage #lobby #overlay #settings:not([hidden]){display:grid!important;grid-template-columns:22% minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:2cqw;flex:1;min-height:0;padding:0;overflow:hidden}
+#arena42 #stage #settings .prefs{display:none!important}
+#arena42 #stage #settings>div{min-height:0;min-width:0;overflow-y:auto;touch-action:pan-y;scrollbar-width:thin}
+#arena42 #stage #settings #prefNav{display:grid;gap:1.45cqh;grid-auto-rows:13cqh}
+#arena42 #stage #settings #prefNav button{justify-content:flex-start;padding:0 1.35cqw;font:bold var(--body) Arial}
+#arena42 #stage #settings #tuneHead{display:flex;align-items:center;justify-content:space-between;height:11cqh;font-size:4.15cqh}
+#arena42 #stage #settings #reset42{padding:0 2cqw;height:100%;font-size:var(--body)}
+#sliders42{display:grid;grid-template-columns:1fr 1fr;gap:1.25cqh 1.25cqw;margin-top:1.6cqh}
+#arena42 #stage #lobby #overlay #settings #sliders42 label{display:grid;grid-template-columns:1fr auto;grid-template-rows:1fr 1fr;gap:0;height:15cqh;background:#19283b;padding:1.5cqh 1.25cqw;border:0;border-radius:1.5cqh;align-items:center;font:600 var(--body) Arial}
+#arena42 #sliders42 output{color:var(--warm)}
+#arena42 #stage #lobby #overlay #settings #sliders42 input{grid-column:1/-1;width:100%;min-height:0;height:7cqh;background:transparent!important;padding:0;margin:0;touch-action:none;border:0!important;appearance:none}
+#sliders42 input::-webkit-slider-runnable-track{height:1cqh;border-radius:8px;background:linear-gradient(to right,#cbfa65 var(--fill),#415065 var(--fill))}
+#sliders42 input::-webkit-slider-thumb{appearance:none;border-radius:50%;width:4.6cqh;height:4.6cqh;margin-top:-1.8cqh;background:#f9ffed;border:2px solid #a4ce64}
+#arena42 #stage #lobby #overlay #settings :is(#actions42,#video42,#rules42):not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:1.4cqh 1.1cqw;align-content:start}
+#arena42 #stage #settings :is(#actions42,#video42,#rules42)>:is(label,button){display:flex;gap:.6cqw;justify-content:space-between;align-items:center;min-height:12cqh;padding:1cqh 1cqw;background:#19283b;border-radius:1.4cqh;font:600 var(--mini) Arial}
+#arena42 #stage #settings :is(#actions42,#video42,#rules42) label select{max-width:55%;margin:0;height:9.5cqh;min-height:0;padding:0 .4cqw;font-size:var(--mini)}
+#arena42 #stage #settings input[type=checkbox]{accent-color:var(--warm);width:5.8cqh;height:5.8cqh}
+#arena42 #stage #lobby #overlay #settings #editSettings{background:var(--warm)!important;color:#0c1622!important;justify-content:center;font-size:var(--body)}
+#arena42 #friendMenu{background:radial-gradient(ellipse at top,#203449,#080e18 72%)!important}
+#arena42 #friendMenu:before{content:'MULTIPLAYER';font:900 6vh Arial;letter-spacing:-.03em}
+#arena42 #friendMenu button.friendPick{color:white!important;background:#1e3043!important;border:1px solid #38516e!important}
+#arena42 #friendMenu button.friendPick:first-child{background:#cbfa65!important;color:#0a1322!important}
+#arena42 #friendMenu details{order:2;touch-action:pan-y}
+/* Keep both thumb circles independent of the weapon strip. */
+#arena42 #stage #hud{--bar:clamp(38px,11.2cqh,70px);--dock:clamp(48px,14.5cqh,94px);--glass:#091425ed}
+#arena42 #stage #hud :is(#strip,#vitals,#switch,#reload,#more42,#pickup,#pause,#scope,#throw,#gearButton){border-radius:2cqh;background:var(--glass);border:1px solid #91afd07d;text-shadow:none;box-shadow:0 2px 5px #02061455;letter-spacing:0}
+#arena42 #stage #hud #vitals{display:grid;gap:0;width:22cqw;height:var(--bar);padding:.8cqh 1cqw;pointer-events:none}
+#arena42 #stage #hud #vitals:not(.placed){top:var(--t);left:var(--s)}
+#arena42 #stage #hud #vitals>div{display:flex;align-items:center;gap:.7cqw;font:700 var(--mini) Arial}
+#arena42 #stage #hud #vitals span{display:block;min-width:3.5ch;text-align:right}
+#arena42 #stage #hud #vitals strong{width:2.1ch}
+#arena42 #stage #hud #vitals .track{height:1.8cqh;margin:0;background:#37465b;transform:none}
+#arena42 #stage #hud #hp{background:#caff6e}
+#arena42 #stage #hud #fuel{background:#6acbff}
+#arena42 #stage #hud #strip{width:28cqw;height:var(--bar);padding:.65cqh .38cqw}
+#arena42 #stage #hud.hide-scoreboard #strip{display:none}
+#arena42 #stage #hud #scoreboard{width:100%;padding:0;gap:.2cqw;font:800 var(--body) Arial;border:0;background:transparent!important}
+#arena42 #stage #hud #scoreboard>b{min-width:30%;height:100%;font-size:var(--body)}
+#arena42 #stage #hud #scoreboard small{font-size:clamp(9px,2.4cqh,16px);color:var(--warm)}
+#arena42 #stage #hud #scoreboard #clock{font:bold 3.9cqh/1.05 Arial;font-variant-numeric:tabular-nums}
+#arena42 #stage #hud :is(#scope,#pause):not(.placed){height:var(--bar);width:var(--bar);padding:.55em}
+#arena42 #stage #hud #scope:not(.placed){left:27cqw}
+#arena42 #stage #hud #radar:not(.big):not(.placed){right:calc(var(--s) + var(--bar) + 1.3cqw);width:16cqw;height:var(--bar)}
+#arena42 #stage #hud :is(#switch,#reload,#more42){display:flex;flex-direction:column;align-items:center;justify-content:center;padding:.45cqh .4cqw;font:800 var(--body)/1.12 Arial;gap:.35cqh;height:var(--dock);width:15.5cqw;text-transform:none;overflow:hidden}
+#arena42 #stage #hud :is(#switch,#reload,#more42):not(.placed){inset:auto auto var(--b) 29cqw;translate:none}
+#arena42 #stage #hud #reload{border-color:var(--warm);background:linear-gradient(115deg,#112529f5,#0a1722f5)}
+#arena42 #stage #hud #reload:disabled{opacity:1}
+#arena42 #stage #hud #reload #ammo{font:bold 4.5cqh/1 Arial;color:var(--warm)}
+#arena42 #stage #hud #reload.low #ammo{color:#ff8768}
+#arena42 #stage #hud #reload #reloadText,#arena42 #stage #hud #switch #gunCount{font:600 var(--mini)/1 Arial;color:#d6e2ee}
+#arena42 #stage #hud #switch:not(.placed){left:45.6cqw}
+#arena42 #stage #hud #switch #next42{order:-2;font-size:var(--body)}
+#arena42 #stage #hud #switch canvas{order:-1;max-width:85%;height:42%;filter:none}
+#arena42 #stage #hud #switch i{display:none}
+#arena42 #stage #hud #more42{width:8.6cqw;font-size:var(--mini);color:var(--ice)}
+#arena42 #stage #hud #more42:before{content:'•••';letter-spacing:.08em}
+#arena42 #stage #hud #more42:not(.placed){left:62.2cqw}
+#arena42 #stage #hud:has(#more42[hidden]) #reload:not(.placed){left:33.9cqw}
+#arena42 #stage #hud:has(#more42[hidden]) #switch:not(.placed){left:50.6cqw}
+#arena42 #stage #hud :is(#throw,#gearButton):not(.placed){height:var(--dock);width:8cqw;padding:.5cqh}
+#arena42 #stage #hud #throw:not(.placed){right:20cqw}
+#arena42 #stage #hud #gearButton:not(.placed){left:20cqw}
+#arena42 #stage #hud #throwName{font:700 clamp(8px,1.27cqw,14px) Arial;text-transform:capitalize}
+#arena42 #stage #hud #pickup{display:grid;grid-template-columns:43% 1fr;grid-template-rows:1fr 1fr;gap:0;width:20cqw;height:var(--dock);padding:1.25cqh .5cqw;background:#102629f5;border:1.5px solid var(--warm);font:bold var(--body) Arial;text-transform:none}
+#arena42 #stage #hud #pickup:not(.placed){inset:auto var(--s) calc(var(--b) + var(--d) + 2.5cqh) auto;translate:none}
+#arena42 #stage #hud #pickup canvas{position:static;width:100%;height:100%;grid-row:1/3;object-fit:contain}
+#arena42 #stage #hud #pickup b{color:var(--warm)}
+#arena42 #stage #hud #pickup small{position:static;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 var(--mini) Arial}
+#arena42 #stage #hud #dual42{inset:auto var(--s) calc(var(--b) + var(--d) + 4cqh + var(--dock)) auto!important;background:#0e1d30ed!important;border:1px solid #86cdf9!important;font-size:var(--mini)!important;padding:0!important;border-radius:2cqh!important;width:12cqw;height:var(--bar)}
+#arena42 #stage #hud #gunRack:not([hidden]){display:flex;flex-wrap:wrap;inset:auto 21% calc(var(--b) + var(--dock) + 2cqh);padding:1.1cqh;gap:.7cqh;z-index:13;border:1px solid #637990;background:#091628fa;max-height:60cqh;overflow:auto;touch-action:pan-y}
+#arena42 #stage #hud #gunRack button{flex:1 1 16%;font:700 var(--mini) Arial;background:#1d3148;border:1px solid #43586d;height:10.5cqh;touch-action:pan-y;text-transform:none}
+#arena42 #stage #hud #gunRack button.active{background:var(--warm);color:#07121c}
+#arena42 #stage #hud #gunRack strong{display:none}
+#arena42 #stage #hud #gunRack button:last-child{color:var(--ice)}
+#arena42 #stage #hud #combatStack{top:calc(var(--t) + var(--bar) + 1cqh)}
+#arena42 #stage #hud #powers{top:calc(var(--t) + var(--bar) + 1cqh)}
+#arena42 #stage #hud:is(.editing) #vitals{pointer-events:auto}
+#arena42 #stage #hud .stick{box-shadow:none;border-width:2px}
+#arena42 #stage #hud #movementStick{border-color:#c4edffbc}
+#arena42 #stage #hud #aimStick{border-color:#ceff81cd}
+#arena42 #stage #hud #aimStick.shooting{border-color:#ff8556;background:#ff451f42}
+#arena42 #stage #hud #standings{background:#0a1527f5;border:1px solid #58738d}
+#arena42 #stage #hud #standings .mine{color:var(--warm);background:#283938}
+#arena42 #stage #hud #standings #hideRanks{height:var(--bar);width:var(--bar)}
+#arena42 #stage #hud #paused>div{background:#091727f7;border:1px solid #43546a}
+#arena42 #stage #hud .control[hidden],#arena42 #stage #lobby #overlay #settings [hidden]{display:none!important}
+#arena42 #stage #hud #switch #gunCount{position:static}
+#arena42 #stage #hud #gearButton svg{width:62%;height:62%}
+#arena42 #stage #hud #switch canvas{height:40%}
+#arena42 #stage #hud #gunRack.full42:not([hidden]){display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:repeat(6,1fr);gap:.55cqh;max-height:none}
+#arena42 #stage #hud #gunRack.full42 strong{display:flex;align-items:center;justify-content:center;font-size:var(--mini);color:var(--ice);grid-column:1}
+#arena42 #stage #hud #gunRack.full42 button{height:9cqh;font-size:clamp(9px,min(1.6cqw,2.8cqh),16px)}
+#arena42 #stage #hud #gunRack.full42 button:last-child{grid-column:6/8;background:var(--warm);color:#0d1b23}

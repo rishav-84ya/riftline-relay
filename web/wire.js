@@ -3,7 +3,7 @@ globalThis.RiftCodec = function(){
  let lootCache;
  // Positions are independent snapshots. Only acknowledged loot can be reused.
  const schema={
-  players:'id voiceId name team bot color skin hair dye face bag helmet suit zombie x y vx vy aim crouch ground jet stride hp maxHp shield dead fuel infiniteFly kills deaths streak weapon spare slot person boost falling rush fury rescue carried ammo spareAmmo reload inventory grenadeLimit shotSeq cutterLock drop launch exhausted off cool offCool offAmmo',
+  players:'id voiceId name team bot color skin hair dye face bag helmet suit zombie x y vx vy aim crouch ground jet stride hp maxHp shield dead fuel infiniteFly kills deaths streak weapon spare slot person boost falling rush fury rescue carried ammo spareAmmo reload inventory grenadeLimit shotSeq cutterLock drop launch exhausted off cool offCool offAmmo extraSlots',
   bullets:'x y vx vy kind life style bounces trace shooter hand',
   items:'id power kind x y weapon ammo',
   devices:'kind x y time armed cloud charged vx vy id thrower throwSeq',

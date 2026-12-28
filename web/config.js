@@ -4,18 +4,18 @@
 // The trigger is the origin. Dimensions are shared with the two hand rig.
 const families=[
  // name, class, mag, damage, cadence, reload, speed, range, cone, shots, zoom, barrel, scale, receiver, standard finish
- ['Kite','Sidearm',18,23,.207,.79,960,980,.025,1,2,27,.56,18,'#d09d71'],
- ['Rook','Rifle',32,18,.115,1.27,1120,1520,.047,1,4,56,.41,34,'#799896'],
- ['Pico','SMG',36,12,.077,.97,940,990,.071,1,3,36,.47,26,'#af8c95'],
- ['Pike','Sniper',6,91,.91,1.61,1910,2300,.003,1,6,75,.364,32,'#a8ac72'],
- ['Bison','Pump',7,14,.672,1.43,798,595,.175,8,2,54,.42,22,'#bf7646'],
- ['Swift','Carbine',25,17,.099,1.04,1190,1370,.041,1,4,47,.445,29,'#7394bd'],
- ['Atlas','Support',64,15,.098,2.01,1030,1450,.076,1,4,61,.39,34,'#bab5a5'],
- ['Rune','Marksman',16,42,.334,1.26,1420,1910,.013,1,5,67,.385,34,'#869564'],
- ['Vela','Bullpup',30,21,.138,1.2,1150,1540,.034,1,4,44,.44,31,'#b28b5c'],
- ['Flint','Revolver',8,48,.35,1.1,1220,1180,.027,1,3,34,.505,15,'#878998'],
- ['Drum','Launcher',3,93,.976,1.85,834,1780,.012,1,5,49,.435,35,'#95746b'],
- ['Zip','Machine pistol',24,10,.061,.91,890,890,.092,1,2,31,.48,22,'#9db2b9']
+ ['P226','Sidearm',18,23,.207,.79,960,980,.025,1,2,27,.56,18,'#d09d71'],
+ ['AKM','Rifle',32,18,.115,1.27,1120,1520,.047,1,4,56,.41,34,'#799896'],
+ ['MP5','SMG',36,12,.077,.97,940,990,.071,1,3,36,.47,26,'#af8c95'],
+ ['M24','Sniper',6,91,.91,1.61,1910,2300,.003,1,6,75,.364,32,'#a8ac72'],
+ ['M870','Pump',7,14,.672,1.43,798,595,.175,8,2,54,.42,22,'#bf7646'],
+ ['MP4','Carbine',25,17,.099,1.04,1190,1370,.041,1,4,47,.445,29,'#7394bd'],
+ ['MG4','Support',64,15,.098,2.01,1030,1450,.076,1,4,61,.39,34,'#bab5a5'],
+ ['MK47','Marksman',16,42,.334,1.26,1420,1910,.013,1,5,67,.385,34,'#869564'],
+ ['AUG','Bullpup',30,21,.138,1.2,1150,1540,.034,1,4,44,.44,31,'#b28b5c'],
+ ['R8','Revolver',8,48,.35,1.1,1220,1180,.027,1,3,34,.505,15,'#878998'],
+ ['M79','Launcher',3,93,.976,1.85,834,1780,.012,1,5,49,.435,35,'#95746b'],
+ ['G18','Machine pistol',24,10,.061,.91,890,890,.092,1,2,31,.48,22,'#9db2b9']
 ];
 const names=['Ember','Seabird','Prism','Volt','Orchid','Nova','Lotus','Wisp','Inferno','Glacier','Saffron','Echo','Pyre','Jade','Aster','Vapor','Rose','Halo','Solar','Surge','Blaze','Specter','Frost','Dawn','Cinder','Lumen','Tidal','Comet','Thorn','Mirage','Siren','Aurora','Storm','Plasma','Acid','Ion'];
 const palette=['#ff4541','#17d6ab','#a777ff','#fbea2a','#db2aff','#3cd1ff','#ff78b5','#a9ff72','#ff780e','#83f8ff','#ffbd24','#6279ff','#ff255f','#00bc6b','#ed9dff','#5ca8ff','#ffaae0','#d3fb29','#ff9e45','#18f4e2','#e0321a','#8141ff','#b9ddff','#ffe98a','#ff886f','#53fd68','#148ce5','#ff36ba','#bcdb54','#ab87df','#db195b','#a6ffda','#5170cf','#ce4b94','#80d600','#27b7bd'];
@@ -116,39 +116,13 @@ for(const [name,kind,shape,sound,mag,damage,delay,reload,velocity,reach,spread,p
     damage:Math.round(damage*1.06),velocity:speed,life:reach/speed,spread:n===2?spread*.71:spread,reload:n===1?reload*.8:reload})
  }
 }
-const arsenal=weapons.filter(w=>w.base==null).map(b=>({base:b.id,ids:weapons.filter(w=>(w.base??w.id)===b.id).map(w=>w.id)}));
-globalThis.SkyfallConfig={arsenal,squads,weapons,maps,avatars,equipment};
+// Keep legacy numeric IDs stable in saves, sprite tables and projectile packets.
+// Only these families may spawn, be equipped or appear in any menu.
+const classes={AR:[97,101,1,5,7,8],SMG:[2,105,109],Sniper:[121,3],Shotgun:[4,125],Heavy:[6,113,117,10],Pistol:[0,9,11]};
+const arsenal=Object.entries(classes).flatMap(([group,bases])=>bases.map(base=>({
+ group,base,ids:weapons.filter(w=>(w.base??w.id)===base).map(w=>w.id)
+})));
+const activeIds=new Set(arsenal.flatMap(f=>f.ids));
+const baseOf=id=>weapons[id]?.base??id;
+globalThis.SkyfallConfig={classes,activeIds,baseOf,arsenal,squads,weapons,maps,avatars,equipment};
 })();
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

@@ -12,7 +12,7 @@ export default {
       if (!local && !/^[a-z0-9-]+-riftline-relay\.officialtips527\.workers\.dev$/.test(url.hostname))
         return new Response("V41 test previews only", { status: 403 });
       if (url.pathname === "/v41/health")
-        return Response.json({ protocol: 41, targetHz: 30, physicsHz: 120, test: true });
+        return Response.json({ build: 42, protocol: 41, targetHz: 30, physicsHz: 120, test: true });
       const pin = url.pathname.match(/^\/v41\/room\/([0-9]{6})$/);
       if (!pin) return new Response("Invalid room", { status: 404 });
       if (request.headers.get("Upgrade")?.toLowerCase() !== "websocket")
