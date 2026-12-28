@@ -6,7 +6,7 @@ import '../web/wire.js';
 
 const E=globalThis.SkyfallLocal.online, S=globalThis.SkyfallConfig.squads;
 const {wire}=globalThis.RiftCodec();
-const teamModes=new Set(['teams','tdm','royal','teamSurvival']);
+const teamModes=new Set(['teams']);
 const fail=(error,status=409)=>({error,status});
 const count=n=>Number.isSafeInteger(n)&&n>0?n:0;
 const bounded=(n,min,max,other=0)=>Number.isFinite(n)?Math.min(max,Math.max(min,n)):other;
@@ -60,8 +60,8 @@ export class Match {
     const fresh=d.action==='create'||d.action==='join';
     const settings=(fresh||d.action==='configure')?{...d,format:typeof d.format==='string'?d.format:'auto'}:null;
     if(d.action==='create'||d.action==='configure'){
-      if(d.mode!=null&&!['solo','tdm'].includes(d.mode))return fail('Choose Free for all or TDM.',400);
-      if(d.mode==='tdm'&&!['1v1','2v2','3v3','4v4'].includes(settings.format))return fail('Use balanced teams of one to four.',400);
+      if(d.mode!=null&&!['solo','teams'].includes(d.mode))return fail('Choose Free for all or Teams.',400);
+      if(d.mode==='teams'&&!['1v1','2v2','3v3','4v4'].includes(settings.format))return fail('Use balanced teams of one to four.',400);
     }
     if(fresh){
       if(socket.key)return fail('Already seated.');

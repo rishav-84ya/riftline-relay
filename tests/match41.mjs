@@ -15,7 +15,7 @@ function send(p,action,fields={}){
 }
 const a=phone(),b=phone();
 assert.equal(send(b,'join').status,404);
-assert.equal(send(a,'create',{mode:'tdm',format:'1v1',name:'One',rules:{ammo:true,bombs:true}}).host,true);
+assert.equal(send(a,'create',{mode:'teams',format:'1v1',name:'One',rules:{ammo:true,bombs:true}}).host,true);
 assert.equal(send(a,'start').status,409);
 assert.equal(send(b,'join',{name:'Two'}).host,false);
 assert.equal(send(phone(),'join').status,409);
@@ -60,13 +60,13 @@ assert.equal(send(b,'sync').host,true);assert.equal(r.players.size,1);
 assert.equal(send(b,'leave').ok,true);assert(!m.world);
 console.log('PASS resume, creator disconnect, bot AI, score retention, expired token, lobby transfer and empty room cleanup');
 for(let index=0;index<SkyfallConfig.maps.length;index++){
- for(const mode of ['solo','tdm']){
+ for(const mode of ['solo','teams']){
   const h=phone(),g=phone();
   send(h,'create',{mode,mapIndex:index,format:'1v1',profile:{weapon:12}});
   send(g,'join');send(h,'start');
   const room=m.world;
   assert.equal(room.mapIndex,index);
-  assert.equal(room.map.width,(mode==='tdm'?SkyfallConfig.maps[index].tdm:SkyfallConfig.maps[index]).width);
+  assert.equal(room.map.width,SkyfallConfig.maps[index].width);
   send(h,'leave');
   for(let i=0;i<110;i++){input(g,i+1,{fire:true,move:.5,jet:true,aim:1});tick(34)}
   assert.equal(g.frames.at(-1).state.players.length,2);
@@ -74,7 +74,7 @@ for(let index=0;index<SkyfallConfig.maps.length;index++){
   send(g,'leave');
  }
 }
-console.log('PASS',SkyfallConfig.maps.length*2,'authoritative solo and TDM maps with creator replaced by bot');
+console.log('PASS',SkyfallConfig.maps.length*2,'authoritative solo and Teams maps with creator replaced by bot');
 
 // Withhold one player's echo. Inputs and peers must continue to progress.
 const v=phone(),w=phone();

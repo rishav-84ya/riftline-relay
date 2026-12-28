@@ -247,7 +247,7 @@ function homeMeta(){
 }
 function fieldsPage(){
  const nav=$('regions'),grid=$('worldGrid');
- $('pageTitle').textContent='World Tour   /   '+(useTeamField?'XL TDM':'Large');
+ $('pageTitle').textContent='World Tour   /   '+(useTeamField?'Team':'Large');
  $('switchField').textContent=useTeamField?'View standard':'View TDM';
  $('switchField').hidden=backToDrill||returnToRoom;
  $('switchField').onclick=()=>{useTeamField=!useTeamField;fieldsPage()};
@@ -266,18 +266,27 @@ function fieldsPage(){
    const el=document.createElement(tag);el.textContent=value;b.append(el)
   }
   b.onclick=()=>{if(!returnToRoom){soloPick=entry.name;save('soloArena24',soloPick);save('field11',soloPick)}
-  if(!backToDrill&&!returnToRoom){if(useTeamField)drill='tdm';else if(drill==='tdm')drill='solo';save('drill',drill)}selectMap(i);closePage(true)};grid.append(b)
+  if(!backToDrill&&!returnToRoom){save('drill',drill)}selectMap(i);closePage(true)};grid.append(b)
  })
 }
 
 function openPage(k){
+ if(page==='kit'&&k==='guns')commit();
+ $('tabs44').hidden=!['kit','guns'].includes(k);
+ for(const b of all('#tabs44 button'))b.classList.toggle('active',b.dataset.page===k);
  if(k==="guns")gunPage=familyOf(avProfile()[slot]);page=k;beforeEdit={...avProfile(),name:$('name').value};
  $('home').hidden=true;$('overlay').hidden=false;
- $('pageTitle').textContent={policy:'Privacy & support',career:'Service record',roomOptions:'Room rules',fields:'Choose map',kit:'Operator',settings:'Settings',guns:'Arsenal',online:'Local network',waiting:'Match room',training:'Practice'}[k];
+ $('pageTitle').textContent={policy:'Privacy & support',career:'Service record',roomOptions:'Room rules',fields:'Choose map',kit:'Inventory',settings:'Settings',guns:'Inventory',online:'Local network',waiting:'Match room',training:'Practice'}[k];
  all('#overlay section').forEach(s=>s.hidden=s.id!==k);
  $('switchField').hidden=k!=='fields';if(k==='career')refreshGoal();if(k==='fields'){activeContinent=map.region;$('pageTitle').textContent='Choose arena   /   '+(useTeamField?'TDM   ·   3840 × 1920':'Standard   ·   2880 × 1440');fieldsPage()}else updateLoadout();
 }
 function closePage(done=false){
+ if(window.matchSettings44){
+  window.matchSettings44=false;stage.classList.remove('inMatch44','network44');
+  page='';$('overlay').hidden=true;$('home').hidden=false;$('lobby').hidden=true;$('hud').hidden=false;
+  $('quickReload').checked=read('autoReload',true);$('quickPickup').checked=$('pickupMode').value==='auto';$('quickAssist').checked=$('assist').checked;
+  lastFpsFrame=0;return
+ }
  if(page==='fields')useTeamField=!!map.big;if(page==='waiting'){depart();return}
  if(page==='roomOptions'&&editingRoom){
   editingRoom=false;page='';$('overlay').hidden=true;$('home').hidden=false;
@@ -354,10 +363,10 @@ function start(remote=null){
  ensureAudio();clearInput();commit();startHUD();
  gearSeq=0;prevKills=0;cameraKick=0;hitMarker=0;hudClock=0;camScale=0;aim=0;scoreSig=feedSig='';clearTimeout(noticeTimer);clearTimeout(killToastTimer);lastFpsFrame=0;
  attackerCue=null;heatHits.clear();seenEffects.clear();falls.length=0;clearTimeout(fragTimer);$('fragPopup').hidden=true;$('hitflash').style.opacity='0';particles.length=0;damageNumbers.length=0;flashMap.clear();toast('');
- const v=remote||SkyfallLocal.api('/api/join',{mode:'practice',rules:matchPrefs(),uniforms,rule:drill,format:$('botSize').value,name:$('name').value,mapIndex,profile:avProfile()});
+ const v=remote||SkyfallLocal.api('/api/join',{mode:'practice',rules:practice44(),uniforms,rule:['teams','zombies'].includes(drill)?drill:'solo',format:$('botSize').value,name:$('name').value,mapIndex,profile:avProfile()});
  presetMatch=null;gameSession=remote?{online:true}:{room:v.room,token:v.token};state=v.state;
  $('extend').hidden=!!remote&&!v.host&&!v.leader;
- if(remote)window.RiftRate?.panel($('pauseTitle'));
+ 
  const riftBox=$('pauseTitle').parentElement.querySelector('.riftRate36');
  if(riftBox)riftBox.style.display=remote?'flex':'none';
  $('pauseTitle').textContent=remote?'Match in progress':'Paused';
@@ -371,7 +380,15 @@ function start(remote=null){
 $('minute').onclick=()=>{pause(false);queueGear('extend1')};
 $('five').onclick=()=>{pause(false);queueGear('extend5')};
 $('extendKills').onclick=()=>{pause(false);queueGear('extendKills')};
+$('settings44').onclick=()=>{
+ if(!gameSession||!paused)return;
+ window.matchSettings44=true;stage.classList.add('inMatch44');stage.classList.toggle('network44',!!gameSession.online);
+ $('hud').hidden=true;$('lobby').hidden=false;openPage('settings');
+ $('pageTitle').textContent=gameSession.online?'Settings · Match live':'Settings · Paused';
+ document.querySelector('[data-pane=video42]').click()
+};
 function pause(v){
+ if(window.matchSettings44)return;
  toggleRanks(false);
  if(!gameSession)return;
  if(v){
@@ -397,6 +414,7 @@ $('quickReload').onchange=()=>setAutoReload($('quickReload').checked);$('quickPi
 
 
 window.addEventListener('keydown',e=>{
+ if(window.matchSettings44){if(e.code==='Escape')closePage();return}
  if(editing){if(e.code==='Escape')finishEdit(false);return}
  if(e.code==='Escape'&&showRanks){toggleRanks(false);return}
  if(e.code==='Escape'&&!e.repeat&&gameSession&&!$('gear').hidden){toggleGear(false);return}

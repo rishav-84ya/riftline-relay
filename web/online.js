@@ -27,9 +27,9 @@ function renderSides(prefix){
 }
 function capacity(v){return v.format==='auto'?2:v.limit}
 function ruleText(v){
- const name=v.mode==='tdm'?'TDM':v.mode==='royal'?'Team Royal':v.mode==='teamSurvival'?'Team Survival':v.mode==='teams'?(v.format==='auto'?'Teams':v.format):v.mode==='survival'?'Survivor':'Free for all';
+ const name=v.mode==='teams'?'Teams · '+v.format:'Free for All';
  const r=v.rules;
- return name+(v.mode==='tdm'?(r.target?' to '+r.target:' timed'):'')+' · '+(r.playerHP||250)+' HP · '+r.minutes+' min · '+(r.allGuns?'All':r.guns)+' guns · '+(r.bombs?'∞':r.frags)+' frags'+(r.ammo?' · ∞ ammo':'')+(r.fly?' · ∞ flight':'')
+ return name+(v.mode==='teams'?(r.target?' to '+r.target:' timed'):'')+' · '+(r.playerHP||250)+' HP · '+r.minutes+' min · '+(r.allGuns?'All':r.guns)+' guns · '+(r.bombs?'∞':r.frags)+' frags'+(r.ammo?' · ∞ ammo':'')+(r.fly?' · ∞ flight':'')
 }
 for(const [id,n,max,base] of [['maxPlayers',2,8,null],['lanTime',1,60,'minutes'],['lanGuns',1,4,'gunsMax'],['lanFrags',0,12,'frags']]){
  for(let k=n;k<=max;k++)$(id).add(new Option(String(k),String(k)));
@@ -44,18 +44,18 @@ for(const id of ['freeAmmo','freeFly','freeBombs','allGuns']){
 }
 $('lanHP').value=String(read('lanHP',250));$('lanHP').onchange=()=>save('lanHP',+$('lanHP').value);
 function lanPrefs(){
- return {...matchPrefs(),target:+$('lanTarget').value,playerHP:+$('lanHP').value||250,minutes:+$('lanTime').value,guns:+$('lanGuns').value,frags:+$('lanFrags').value,maxPlayers:+$('maxPlayers').value,ammo:$('freeAmmo').checked,fly:$('freeFly').checked,bombs:$('freeBombs').checked,allGuns:$('allGuns').checked}
+ return {...matchPrefs(),target:0,playerHP:+$('lanHP').value||250,minutes:+$('lanTime').value,guns:+$('lanGuns').value,frags:+$('lanFrags').value,maxPlayers:+$('maxPlayers').value,ammo:$('freeAmmo').checked,fly:$('freeFly').checked,bombs:$('freeBombs').checked,allGuns:$('allGuns').checked}
 }
 function openRoomOptions(editing=false){
  editingRoom=editing;returnToRoom=!editing;openPage('roomOptions');
  if(editing&&room?.roomInfo){
-  const v=room.roomInfo;rule=v.mode==='tdm'?'tdm':'solo';useTeamField=v.mode==='tdm';selectMap(v.mapIndex);
+  const v=room.roomInfo;rule=v.mode==='teams'?'teams':'solo';useTeamField=false;selectMap(v.mapIndex);
   $('lanTarget').value=String(v.rules.target||0);$('lanHP').value=String(v.rules.playerHP||250);$('teamSize').value=v.format||'auto';$('lanTime').value=v.rules.minutes;$('lanGuns').value=v.rules.guns;$('lanFrags').value=v.rules.frags;
   $('freeAmmo').checked=v.rules.ammo;$('freeFly').checked=v.rules.fly;$('freeBombs').checked=v.rules.bombs;$('allGuns').checked=v.rules.allGuns;
   $('maxPlayers').value=v.limit;
   for(const b of all('[data-rule]')){b.classList.toggle('active',b.dataset.rule===rule);b.setAttribute('aria-pressed',String(b.dataset.rule===rule))}
  }
- const fixed=rule==='tdm';$('lanLimit').hidden=fixed;$('lanGoal').hidden=!fixed;
+ const fixed=rule==='teams';$('lanLimit').hidden=fixed;$('lanGoal').hidden=true;
  $('roomTeamSize').value=$('teamSize').value;
  if(fixed&&!formats.slice(1).includes($('roomTeamSize').value))$('roomTeamSize').value='2v2';
  $('maxPlayers').disabled=fixed;
@@ -70,7 +70,7 @@ $('options').onclick=()=>openRoomOptions(false);
 $('rulesDone').onclick=async()=>{
  if(!editingRoom){closePage();return}
  try{
-  const format=rule==='tdm'?teamFormat():'auto';$('teamSize').value=format;
+  const format=rule==='teams'?teamFormat():'auto';$('teamSize').value=format;
   await requestRoom('configure',{...auth(room),mode:rule,format,uniforms,mapIndex,rules:lanPrefs()});
   editingRoom=false;closePage();scheduleSync(room,0);openPage('waiting');thumbnail('matchPreview');setText($('matchMap'),map.name);setText($('matchRules'),ruleText({mode:rule,rules:lanPrefs(),format}))
  }catch(e){setText($('capHint'),e.message);$('capHint').classList.add('warn')}
@@ -82,7 +82,7 @@ $('roomTeamSize').onchange=()=>{renderSides('room');$('maxPlayers').value=Squad.
 $('roomMapPick').onclick=()=>{returnToOptions=true;returnToRoom=true;openPage('fields')};
 const statusText=(id,message,bad=false)=>{setText($(id),message);$(id).classList.toggle('warn',bad)};
 function pickRule(next){
- rule=(next==='tdm')?'tdm':'solo';const teams=rule==='tdm';$('lanLimit').hidden=teams;$('lanGoal').hidden=!teams;fieldMode(teams);thumbnail('arenaPreview');thumbnail('roomMapPreview');
+ rule=(next==='teams')?'teams':'solo';const teams=rule==='teams';$('lanLimit').hidden=teams;$('lanGoal').hidden=true;fieldMode(false);thumbnail('arenaPreview');thumbnail('roomMapPreview');
  if(!teams)$('maxPlayers').value=Math.min(8,read('maxPlayers',8));
  if(teams){
   if($('teamSize').value==='auto')$('teamSize').value='2v2';
@@ -126,7 +126,7 @@ $('resumeSeat').onclick=async()=>{
   LocalMatch.restore(s.ip);
   const v=await requestRoom('sync',{...auth(s),input:{}});
   if(serial!==formSerial)return;
-  useTeamField=v.mode==='tdm';selectMap(v.mapIndex);
+  useTeamField=false;selectMap(v.mapIndex);
   room={...auth(s),signature:'',seq:s.seq||0,host:false,rtt:0};
   arrive(room,v);scheduleSync(room,30)
  }catch(e){
@@ -205,13 +205,14 @@ async function enterRoom(action){
   if(serial!==formSerial){release(result);return}
   stripInvite();$('joinCode').value='';setBusy(false);
   save('seat11',null);room={...auth(result),host:result.host,lastOK:performance.now(),signature:'',seq:0,rtt:0};
-  useTeamField=result.mode==='tdm';selectMap(result.mapIndex);arrive(room,result);scheduleSync(room,400);
+  useTeamField=false;selectMap(result.mapIndex);arrive(room,result);scheduleSync(room,400);
  }catch(e){if(serial!==formSerial)return;setBusy(false);statusText('roomError',e.message,true)}
 }
 $('createRoom').onclick=()=>enterRoom('create');
 $('joinForm').onsubmit=e=>{e.preventDefault();enterRoom('join')};
 $('quitRoom').onclick=()=>depart();
 function endPlay(){
+ if(window.matchSettings44)closePage();
  flushCareer();
  if(editing)finishEdit(false);quiet();
  gameSession=state=null;refreshGoal();paused=false;clearInput();clearTimeout(roundTimer);
@@ -221,14 +222,14 @@ function endPlay(){
 function depart(reason=''){
  save('seat11',null);const old=room;room=null;clearTimeout(copyTimer);if(old){clearTimeout(old.timer);release(old)}
  if(gameSession)endPlay();
- page='';closePage();useTeamField=drill==='tdm';selectMap(soloPick?maps.findIndex(m=>m.name===soloPick):homeMap);
+ page='';closePage();useTeamField=false;selectMap(soloPick?maps.findIndex(m=>m.name===soloPick):homeMap);
  if(reason){showOnline();statusText('roomError',reason,true)}
 }
 function showWaiting(r,v){
  r.roomInfo={mapIndex:v.mapIndex,mode:v.mode,format:v.format,limit:v.limit,rules:v.rules,uniforms:v.uniforms};
  if(editingRoom||returnToRoom)return;
- const changed=mapIndex!==v.mapIndex||useTeamField!==(v.mode==='tdm');
- if(changed){useTeamField=v.mode==='tdm';selectMap(v.mapIndex)}
+ const changed=mapIndex!==v.mapIndex||useTeamField;
+ if(changed){useTeamField=false;selectMap(v.mapIndex)}
  const first=changed||page!=='waiting'||gameSession;
  if(gameSession)endPlay();
  if(first){
@@ -238,7 +239,7 @@ function showWaiting(r,v){
  const signature=JSON.stringify([v.mode,v.format,v.uniforms,v.roster]);
  if(r.signature!==signature){
   r.signature=signature;
-  const teams=['teams','tdm','royal','teamSurvival'].includes(v.mode);
+  const teams=['teams','teams','royal','teamSurvival'].includes(v.mode);
   const slots=teams?Squad.sizes(v.format):[0,0];
   $('roster').style.gridTemplateColumns='repeat('+Math.min(slots.length,5)+',minmax(0,1fr))';
   $('roster').classList.toggle('many',slots.length>2);
@@ -320,7 +321,7 @@ function arrive(r,v){
  r.latest=s;r.received=received;
  if(!gameSession){
   if(typeof selectMap==='function'){
-    useTeamField=s.mode==='tdm';
+    useTeamField=false;
     if(mapIndex!==s.mapIndex||map!== (useTeamField?maps[s.mapIndex].tdm:maps[s.mapIndex]))selectMap(s.mapIndex)
   }
   r.seenFX=0;r.diag={reply:[],rtt:[],host:[],frame:[],timeouts:0,resets:0,starved:0,peak:0,switches:0,frameMax:0,updateMax:0,hostMax:0};

@@ -2,20 +2,28 @@
 let drill=read('drill','solo'),backToDrill=false;
 const terrainTips={gust:'Crosswinds',lift:'Updrafts',ice:'Slippery ice',sand:'Soft sand',surge:'Live arcs',mud:'Deep mud'};
 function chooseSolo(){
- if(!soloPick){backToDrill=true;useTeamField=drill==='tdm';activeContinent=map.region;openPage('fields');return}
+ if(!soloPick){backToDrill=true;useTeamField=false;activeContinent=map.region;openPage('fields');return}
  showDrill()
 }
-const drills={solo:'Free for all · Timed',teams:'Team match · Timed',zombies:'Endless zombies · Survive the clock',tdm:'Team deathmatch · Timed',royal:'War · Gauntlet',survival:'Last man standing · Final elimination'};
+const drills={solo:'Free for all',teams:'Two teams · timed',zombies:'Survive the waves',duel:'One expert rival',swarm:'One against seven bots',jet:'Unlimited jetpack · aerial combat',blitz:'60 seconds · unlimited ammo',grenades:'Infinite throwables · 5 opponents',arsenal:'All weapons · unlimited ammo',night:'Seven expert rivals · 2 minutes'};
+if(!Object.hasOwn(drills,drill))drill='solo';
+function practice44(){
+ const modes={duel:{bots:1,skill:3},swarm:{bots:7,skill:2},jet:{fly:true,bots:4},blitz:{minutes:1,ammo:true},grenades:{bombs:true,bots:5,frags:12},arsenal:{allGuns:true,ammo:true},night:{bots:7,skill:3,minutes:2}};
+ return {...matchPrefs(),...modes[drill]}
+}
 for(const n of [5,10,15,...Array.from({length:60},(_,k)=>k+1).filter(k=>![5,10,15].includes(k))])$('drillTime').add(new Option(n+' min',n));
 $('drillTime').onchange=()=>{$('minutes').value=$('drillTime').value;$('minutes').onchange()};
 $('drillHP').value=String(read('practiceHP',250));$('drillHP').onchange=()=>save('practiceHP',+$('drillHP').value);
 function showDrill(){
- useTeamField=drill==='tdm';selectMap(soloPick?maps.findIndex(v=>v.name===soloPick):mapIndex);
+ useTeamField=false;selectMap(soloPick?maps.findIndex(v=>v.name===soloPick):mapIndex);
  $('drillTime').value=$('minutes').value;
- $('drillGoal').hidden=drill!=='tdm';
- if(!['solo','tdm'].includes(drill))drill='solo';
+ $('drillGoal').hidden=true;
+ $('drillTime').disabled=['night','blitz'].includes(drill);
+ if($('drillTime').disabled)$('drillTime').value=String(practice44().minutes);
+ $('practiceBombs').disabled=drill==='grenades';$('practiceBombs').checked=drill==='grenades'||read('practiceBombs',true);
+ if(!Object.hasOwn(drills,drill))drill='solo';
  openPage('training');thumbnail('drillImage');setText($('botName'),map.name+' · '+terrainTips[map.challenge]);
- $('botSides').hidden=drill!=='teams'&&drill!=='royal'&&drill!=='tdm';renderSides('bot');$('drillRules').textContent=drill==='solo'?worldPrefs.bots+' bots · Timed match':drills[drill];
+ $('botSides').hidden=drill!=='teams';renderSides('bot');$('drillRules').textContent=drill==='solo'?worldPrefs.bots+' bots · Timed match':drills[drill];
  for(const b of all('[data-drill]'))b.classList.toggle('active',b.dataset.drill===drill)
 }
 $('practice').onclick=chooseSolo;

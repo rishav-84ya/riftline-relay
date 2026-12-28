@@ -18,7 +18,7 @@ for(const allGuns of [false,true]){
  };
  const a=phone(),b=phone();
  const send=(socket,action,data={})=>m.receive(socket,{rid:++rid,action,code,protocol:41,round:1,key:socket.key,...data},now);
- send(a,'create',{mode:'tdm',format:'1v1',rules:{allGuns,guns:3},profile:{weapon:132,secondary:48}});
+ send(a,'create',{mode:'teams',format:'1v1',rules:{allGuns,guns:3},profile:{weapon:132,secondary:48}});
  send(b,'join',{profile:{weapon:98,secondary:2}});
  send(a,'start');
  const [x,y]=m.world.players.values();
