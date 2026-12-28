@@ -2,9 +2,23 @@ import { DurableObject } from "cloudflare:workers";
 import { accountRequest } from "./accounts.js";
 export { Accounts } from "./accounts.js";
 
+export { GameRoom41 } from "./server/GameRoom.js";
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname.startsWith("/v41/")) {
+      const local = ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
+      if (!local && !/^[a-z0-9-]+-riftline-relay\.officialtips527\.workers\.dev$/.test(url.hostname))
+        return new Response("V41 test previews only", { status: 403 });
+      if (url.pathname === "/v41/health")
+        return Response.json({ protocol: 41, targetHz: 30, physicsHz: 120, test: true });
+      const pin = url.pathname.match(/^\/v41\/room\/([0-9]{6})$/);
+      if (!pin) return new Response("Invalid room", { status: 404 });
+      if (request.headers.get("Upgrade")?.toLowerCase() !== "websocket")
+        return new Response("WebSocket only", { status: 426 });
+      return env.MATCHES41.get(env.MATCHES41.idFromName(pin[1])).fetch(request);
+    }
     if (url.pathname.startsWith("/v1/account/")) return accountRequest(request, env);
     const match = url.pathname.match(/^\/room\/(\d{6})$/);
     if (!match) return new Response("Riftline relay is running");

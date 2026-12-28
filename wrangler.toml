@@ -36,3 +36,15 @@ class_name = "Accounts"
 name = "AUTH_LIMIT"
 namespace_id = "7361294"
 simple = { limit = 20, period = 60 }
+
+[[durable_objects.bindings]]
+name = "MATCHES41"
+class_name = "GameRoom41"
+
+[[migrations]]
+tag = "v41-match"
+new_sqlite_classes = ["GameRoom41"]
+
+[[previews.durable_objects.bindings]]
+name = "MATCHES41"
+class_name = "GameRoom41"
