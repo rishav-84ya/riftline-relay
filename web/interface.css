@@ -181,3 +181,30 @@
 #arena42 #stage #overlay :is(button,input,select){box-shadow:none!important;border-radius:1.7cqh!important}
 #arena42 #stage #overlay input[type=range]{accent-color:var(--warm)}
 #arena42 #stage #overlay button:active,#arena42 #stage #home button:active{filter:brightness(1.18)}
+/* Skybound */
+#arena42 #stage{--warm:#ffb34f;--ice:#83e8fc;--panel:#111b32;--line:#394661;--hint:#b3c4df}
+#arena42 #stage #access .intro b{font-size:min(6.25cqw,11.8cqh);letter-spacing:-.065em;color:#fff}
+#arena42 #stage #access .intro b::first-line{color:var(--warm)}
+#arena42 #stage #access #authForm,#arena42 #stage #overlay{background:linear-gradient(120deg,#152442f7,#080e1efa 75%);border-color:#506583}
+#arena42 #stage #overlay header{border-bottom:1px solid #6c82ad52}
+#arena42 #stage #overlay #pageTitle{letter-spacing:-.03em;border-left:4px solid var(--warm);padding-left:1.4cqw}
+#arena42 #stage #overlay :is(.active,.yellow,#fit42,#createRoom,#joinRoom){background:#ffb34f!important;color:#121932!important;border-color:#ffcf81!important}
+#arena42 #stage #lobby #home #missionHub{grid-template-columns:1fr 29%;grid-template-rows:16% 1fr 20%;padding:3.5cqh 4cqw;gap:3cqh 2cqw}
+#arena42 #stage #lobby #home #missionHub nav{grid-area:1/1/2/3;display:flex;flex-direction:row;align-items:center;gap:.8cqw;border-radius:2.2cqh;background:#09142aed;border:1px solid #adccff42;padding:1.2cqh 1cqw}
+#arena42 #stage #lobby #home #missionHub nav button{height:100%!important;justify-content:center!important;gap:1cqw!important;padding:0 1cqw!important}
+#arena42 #stage #lobby #home #missionHub nav #profileLink{margin:0!important;flex:1.35!important}
+#arena42 #stage #lobby #home #missionHub nav #portrait{height:10cqh!important;width:10cqh!important}
+#arena42 #stage #lobby #home #missionHub nav #mute{flex:.38!important;margin:0!important}
+#arena42 #stage #lobby #home #missionHub nav button[data-page]:not(#profileLink):before{display:none!important}
+#arena42 #stage #lobby #home #missionHub .destination{grid-area:2/1;align-self:end;padding:0 0 2cqh}
+#arena42 #stage #lobby #home #missionHub #locationName{font-size:min(5.6cqw,10cqh);text-shadow:0 2px 10px #0008}
+#arena42 #stage #lobby #home #missionHub .assignment{grid-area:2/2;align-self:end;background:#07122bd9;border:1px solid #c9dbff40;border-radius:1.8cqh;margin-bottom:2cqh}
+#arena42 #stage #lobby #home #missionHub .hubFoot{grid-area:3/1/4/3;gap:1.3cqw}
+#arena42 #stage #lobby #home #missionHub .hubFoot #playOnline{background:linear-gradient(110deg,#ffcf6c,#ff942e)!important;flex:1.4!important}
+#arena42 #stage #lobby #home #missionHub .hubFoot #practice{background:#d9f6ff!important}
+#arena42 #stage #lobby #home #backdrop:after{background:linear-gradient(0deg,#060e22fa 0%,#060e22aa 28%,transparent 74%),linear-gradient(90deg,#09132b95,transparent 68%)}
+#arena42 #stage #hud #aimStick{border:2px solid #60fda5!important;background:#04192745!important;box-shadow:none!important}
+#arena42 #stage #hud #aimStick .thumb{width:40%!important;height:40%!important;box-sizing:border-box;border:1.5px solid #e5fff8!important;background:#132a3b9c!important;transition:none!important}
+#arena42 #stage #hud #aimStick.shooting .thumb{background:#43f28be3!important;color:#071e1d!important}
+#arena42 #stage #hud #movementStick{border:1.5px solid #bcdeff9e;background:#0c193449;box-shadow:none}
+#arena42 #stage #hud :is(#switch,#reload,#more42,#strip){border:1px solid #a6caff61!important;background:#081529ba!important;box-shadow:none!important;border-radius:1.8cqh!important}

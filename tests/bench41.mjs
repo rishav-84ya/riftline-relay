@@ -10,7 +10,7 @@ assert(Number.isInteger(n)&&n>=2&&n<=10);
 const files=['config','wire','cloud'].map(f=>readFileSync(new URL('../web/'+f+'.js',import.meta.url),'utf8')).join('\n');
 function client(){
  const metrics={bytes:0,opens:0};
- const ctx={metrics,crypto,atob,btoa,setTimeout,clearTimeout,localStorage:{getItem:()=>null},
+ const ctx={performance,metrics,crypto,atob,btoa,setTimeout,clearTimeout,localStorage:{getItem:()=>null},
    WebSocket:class extends WebSocket{
      constructor(url){
        super(target+new URL(url).pathname);metrics.opens++;metrics.ws=this;

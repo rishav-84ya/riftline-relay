@@ -28,7 +28,7 @@ const files=['config','wire','cloud'].map(f=>readFileSync(new URL('../web/'+f+'.
 function client(_,slot){
  const up=lane(slot),down=lane(slot);
  const metrics={bytes:0,opens:0};
- const ctx={metrics,crypto,atob,btoa,setTimeout,clearTimeout,localStorage:{getItem:()=>null},
+ const ctx={performance,metrics,crypto,atob,btoa,setTimeout,clearTimeout,localStorage:{getItem:()=>null},
    WebSocket:class {
      constructor(url){
        const ws=this.ws=new WebSocket(target+new URL(url).pathname);
@@ -85,7 +85,7 @@ function send(){
    const at=performance.now();
    const a=c.stick;
    a.stick(false,.85*Math.sin(k/13+c.slot),k%37<14?-.68:0);
-   a.aim(Math.sin(k/20+c.slot)*3+.012*Math.sin(k*3.7));
+   a.aim(Math.sin(k/20+c.slot)*3+.012*Math.sin(k*3.7),1);
    a.tick(60);
    const input={...a.tick(60),seq:k};
    assert(Math.abs(input.move)<=.821&&Math.abs(input.aim)<=Math.PI);

@@ -17,7 +17,7 @@ export function controller(profile='balanced',source=play){
  runInNewContext(source.slice(source.indexOf('const stickReset=[]'),source.indexOf('let screenW,screenH')),ctx);
  const active=new Set();
  function stick(right,x,y,end=false){
-  const id=right?'aimStick':'movementStick',r=right?94:68;
+  const id=right?'aimStick':'movementStick',r=right?100:68;
   const ev=end?'pointerup':active.has(id)?'pointermove':'pointerdown';
   const event={pointerType:'touch',pointerId:right?2:1,clientX:x*r,clientY:y*r,preventDefault(){},stopPropagation(){}};
   for(const h of (end?global[ev]:handlers[id+ev])||[])h(event);
@@ -66,7 +66,7 @@ if(import.meta.main){
   a.ctx.$('assist').checked=true;
   a.ctx.state.players.push({x:200,y:14,team:1,id:'A'},{x:200,y:-15,team:1,id:'B'});
   for(let i=0;i<60;i++){
-   a.aim(0);a.ctx.state.players[2].y=i%2?-13:-15;a.tick();
+   a.aim(0,1);a.ctx.state.players[2].y=i%2?-13:-15;a.tick();
    assert.equal(a.ctx.touch.lock,'A');
   }
  }

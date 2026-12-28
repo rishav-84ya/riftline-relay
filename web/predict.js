@@ -59,7 +59,7 @@ const RiftMotion=(()=>{
      const dx=next.x-p.x,dy=next.y-p.y;
      const error=Math.hypot(dx,dy);
      if(r.diag)r.diag.peak=Math.max(r.diag.peak,error);
-     if(error>260||f.stuck>20){
+     if(error>360||f.stuck>20){
        if(r.diag)r.diag.resets++;
        f.stuck=0;
        Object.assign(p,next);f.dx=f.dy=0
@@ -67,7 +67,9 @@ const RiftMotion=(()=>{
        // A timestamp quantised to a host tick is uncertain by several
        // pixels. Ignore that deadband instead of rocking the camera.
        const trim=(d,v)=>Math.sign(d)*Math.max(0,Math.abs(d)-1.6-Math.abs(v)*.009);
-       f.dx=trim(dx,next.vx);f.dy=trim(dy,next.vy);
+       const resting=p.ground&&next.ground&&!input.move&&!input.jet&&Math.abs(next.vx)<2&&Math.abs(p.vx)<2;
+       f.dx=resting&&Math.abs(dx)<5?0:trim(dx,next.vx);
+       f.dy=resting&&Math.abs(dy)<3?0:trim(dy,next.vy);
        if(Math.abs(dy)>18&&Math.abs(next.vy-p.vy)>220&&Math.sign(input.move||0)===Math.sign(control.move||0)&&!!input.jet===!!control.jet)p.vy=next.vy;
        p.fuel=next.fuel;p.exhausted=next.exhausted
      }

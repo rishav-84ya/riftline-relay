@@ -749,7 +749,7 @@ function tick(r){
   const w=weapons[p.weapon];if(!w)continue;if(r.rules.ammo){p.ammo=w.mag;p.reload=0}else if(p.reload>0){p.reload-=DT;if(p.reload<=0){p.ammo=w.mag;p.reload=0}}
   if((i.reload||p.ammo===0&&i.autoReload!==false)&&p.reload===0&&p.ammo<w.mag)p.reload=w.reload;
   if(i.fire&&!p.trigger&&p.cool<=.065&&p.reload===0)p.buffer=.075;
-  else p.buffer=Math.max(0,(p.buffer||0)-DT);
+  else p.buffer=i.fire?Math.max(0,(p.buffer||0)-DT):0;
   p.trigger=!!i.fire;
   if((w.model!=='cutter'||!p.cutterLock)&&(i.fire||p.buffer>0)&&p.cool===0&&p.reload===0&&p.ammo>0){shoot(r,p,w);p.buffer=0}
   p.offCool=Math.max(0,(p.offCool||0)-DT);

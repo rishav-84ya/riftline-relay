@@ -82,7 +82,7 @@ export class Match {
     if(seat.socket!==socket){
       if(socket.key||d.action!=='sync')return fail('Invalid session.',403);
       const old=seat.socket;
-      seat.socket=socket;socket.key=d.key;seat.pending=seat.stream=null;seat.delay=seat.echo=0;seat.stamps=[];seat.inFlight=[];seat.nextSend=0;seat.lost=null;
+      seat.socket=socket;socket.key=d.key;seat.pending=seat.stream=null;seat.pressure=0;seat.slow=false;seat.delay=seat.echo=0;seat.stamps=[];seat.inFlight=[];seat.nextSend=0;seat.lost=null;
       old?.end(4001,'Seat resumed');
     }
     const p=seat.p;seat.last=now;
@@ -102,7 +102,7 @@ export class Match {
         if(r.players.size<(r.format==='auto'?2:this.limit))return fail('Waiting for players.');
         this.controls=Object.create(null);r.takeovers=[];this.prior=[];this.revision++;
         for(const s of this.seats.values()){
-          s.tag=s.fireEdge=s.reloadEdge=s.extendAt=0;s.pending=s.stream=null;s.stamps=[];s.inFlight=[];s.delay=s.nextSend=s.lastSend=s.echo=0;
+          s.tag=s.fireEdge=s.reloadEdge=s.extendAt=0;s.pending=s.stream=null;s.stamps=[];s.inFlight=[];s.pressure=0;s.slow=false;s.delay=s.nextSend=s.lastSend=s.echo=0;
           s.p.ack=0;s.p.ackAt=0;
         }
         E.startRound(r,now);this.gap=0;this.periods=[];this.cursor=0;
@@ -133,6 +133,10 @@ export class Match {
     if(d.echo>seat.echo&&seat.stamps.includes(d.echo)){
       seat.echo=d.echo;
       const roundTrip=bounded(now-d.echo,0,420);
+      // Switch to alternate ticks under sustained backpressure, with hysteresis.
+      seat.pressure=bounded((seat.pressure||0)+(roundTrip>310?1:roundTrip<220?-1:0),0,5);
+      if(seat.pressure===5)seat.slow=true;
+      if(!seat.pressure)seat.slow=false;
       seat.delay=seat.delay?seat.delay*.8+roundTrip*.2:roundTrip;
       while(seat.inFlight.length&&seat.inFlight[0]<=d.echo)seat.inFlight.shift();
       const delay=now-d.echo-bounded(d.idle,0,65);
@@ -154,7 +158,7 @@ export class Match {
     const r=this.world,p=seat.p,active=r.stage==='playing';
     const v={protocol:41,stamp:now,code:r.code,round:r.round,phase:r.stage,mapIndex:r.mapIndex,
       rules:r.rules,mode:r.mode,format:r.format,uniforms:r.uniforms,limit:this.limit,
-      addresses:'V43 · Test server',host:!active&&p===this.owner};
+      addresses:'V44 · Test server',host:!active&&p===this.owner};
     if(!active){
       v.roster=[...r.players.values()].map((q,i)=>({
         name:q.name,person:q.person,wants:q.wants,hair:q.hair,dye:q.dye,skin:q.skin,face:q.face,
@@ -201,6 +205,13 @@ export class Match {
     this.gap=now-r.now;
     if(this.periods.length<1800)this.periods.push(this.gap);
     else this.periods[this.cursor++%1800]=this.gap;
+    // Expire held actions independently of seat lifetime. Preserve aim and reliable commands.
+    for(const seat of this.seats.values()){
+      const i=this.controls[seat.p.secret];
+      if(!i)continue;
+      if(now-i.at>120)i.fire=false;
+      if(now-i.at>160){i.move=0;i.jet=i.drop=false;i.thrust=0}
+    }
     E.advance(r,this.controls,now);
     if(r.stage==='waiting'){
       for(const p of r.players.values())if(p.bot)r.players.delete(p.id);
@@ -214,7 +225,7 @@ export class Match {
       // per recipient; continue processing inputs at the full tick rate.
       // Keep a sparse probe for temporary stalls and never suppress the lobby.
       if(r.stage==='playing'){
-        const large=r.players.size>=6;
+        const large=r.players.size>=6||seat.slow;
         const window=bounded(Math.ceil((seat.delay||0)/(large?66:33))+1,large?3:6,large?7:12);
         if(now<seat.nextSend||(seat.inFlight.length>=window&&now-seat.lastSend<320))continue;
         seat.lastSend=now;

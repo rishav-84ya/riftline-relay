@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {runInNewContext} from 'node:vm';
+import {readFileSync} from 'node:fs';
+let sock,clock=0,timer;
+const match=runInNewContext(readFileSync('web/cloud.js','utf8')+';CloudMatch',{performance:{now:()=>clock},localStorage:{getItem:()=>null},setTimeout:f=>timer=f,clearTimeout(){},WebSocket:class{constructor(){sock=this;this.readyState=1}send(){}close(){this.readyState=3}}});
+const send=()=>match.request('sync',{code:'123456',riftTag:1},JSON.parse);
+let p=send();sock.onopen();clock=1800;timer();await assert.rejects(p);assert.equal(sock.readyState,1);
+p=send();sock.onmessage({data:'2\n{"ok":true}'});assert((await p).ok);
+p=send();clock=6000;timer();await assert.rejects(p);assert.equal(sock.readyState,3);
+console.log('PASS slow input keeps socket, next tick accepted, dead socket retired');

@@ -1,8 +1,8 @@
 'use strict';
 // V41 test transport. A lobby leader has the same gameplay path as every other pilot.
 const CloudMatch=(()=>{
- const defaultHost='riftline-v43-light-test-riftline-relay.officialtips527.workers.dev';
- const storage='rift43-preview',allowed=/^[a-z0-9-]{1,48}-riftline-relay\.officialtips527\.workers\.dev$/;
+ const defaultHost='riftline-v44-sky-test-riftline-relay.officialtips527.workers.dev';
+ const storage='rift44-preview',allowed=/^[a-z0-9-]{1,48}-riftline-relay\.officialtips527\.workers\.dev$/;
  let link=null,id=0,pin='';
  function host(){
    const name=localStorage.getItem(storage);
@@ -41,12 +41,12 @@ const CloudMatch=(()=>{
      let v;
      try{v=receive(e.data.slice(n+1))}catch{p.reject(error('Invalid V41 frame'));return}
      if(v.error){p.reject(error(v.error,v.status));return}
-     if(!v.ok&&v.protocol!==41){p.reject(error('V43 server required.',403));return}
+     if(!v.ok&&v.protocol!==41){p.reject(error('V44 server required.',403));return}
      // Resolve newest first. riftTick ignores superseded replies.
      p.resolve(v);
      if(p.tick)for(const [k,q] of c.pending)if(k<rid&&q.tick)q.resolve(v);
    };
-   ws.onclose=e=>dispose(c,error(e.reason||'V43 server unavailable. Check the test preview.',[4001,4002].includes(e.code)?403:503));
+   ws.onclose=e=>dispose(c,error(e.reason||'V44 server unavailable. Check the test preview.',[4001,4002].includes(e.code)?403:503));
    ws.onerror=()=>dispose(c,error('V41 preview unavailable. Check the server address.'));
    return c
  }
@@ -66,7 +66,7 @@ const CloudMatch=(()=>{
        const finish=fn=>v=>{clearTimeout(timer);c.pending.delete(rid);fn(v)};
        // A late movement reply must not tear down a healthy room.
        const timer=setTimeout(()=>{
-         const why=error('V43 server timed out.');
+         const why=error('V44 server timed out.');
          if(tick&&ws.readyState===1&&performance.now()-c.heard<4000)p.reject(why);
          else dispose(c,why)
        },tick?(ws.readyState===0?4800:1800):8000);

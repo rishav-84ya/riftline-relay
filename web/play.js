@@ -463,7 +463,7 @@ heldButton('reload','reload');
 // The profile changes control sensitivity without altering server speed limits.
 const stickProfiles={
  precision:{dead:.13,edge:.98,top:.72,lift:.84,aimZone:.22,tau:.059,moveTau:.042,slop:.012},
- balanced:{dead:.095,edge:.90,top:.82,lift:.90,aimZone:.17,tau:.047,moveTau:.025,slop:.012},
+ balanced:{dead:.13,edge:.90,top:.82,lift:.90,aimZone:.19,tau:.051,moveTau:.028,slop:.015},
  fast:{dead:.06,edge:.76,top:1,lift:1,aimZone:.13,tau:.018,moveTau:.017,slop:.004}
 };
 function stickAngle(v){return Math.atan2(Math.sin(v),Math.cos(v))}
@@ -509,7 +509,7 @@ function joystick(id,isAim){
   if(rotated)[dx,dy]=[dy,-dx];
   const dist=Math.hypot(dx,dy);
   if(dist>radius){dx*=radius/dist;dy*=radius/dist}
-  const knob=isAim ? .56 : .78;thumb.style.transform='translate3d('+(dx*knob)+'px,'+(dy*knob)+'px,0)';
+  const knob=isAim ? .6 : .78;thumb.style.transform='translate3d('+(dx*knob)+'px,'+(dy*knob)+'px,0)';
   if(isAim){
    // Hold direction in the centre. Require a wider deflection to start
    // tracking again so crossing the centre cannot generate a stray angle.
@@ -528,9 +528,9 @@ function joystick(id,isAim){
    }else if(dist<radius*feel.aimZone*.78){
     touch.tracking=false;touch.aimTarget=null;touch.pull=0;touch.lock=null
    }
-   const edge=dist>=radius*(worldPrefs.trigger-(touch.fire?.064:0));
+   const edge=dist+1e-6>=radius;
    if(edge&&!touch.fire)firePulse=true;
-   if(!edge&&dist<radius*feel.aimZone)firePulse=false;
+   if(!edge)firePulse=false;
    touch.fire=edge;el.classList.toggle('shooting',edge)
   }else{
    const x=dx/radius,y=dy/radius;
@@ -554,7 +554,7 @@ function joystick(id,isAim){
   const r=el.getBoundingClientRect();
   rotated=stage.classList.contains('rotated');
   cx=r.left+r.width/2;cy=r.top+r.height/2;
-  scale=(rotated?r.height:r.width)/el.offsetWidth||1;radius=el.clientWidth*(isAim ? .47 : .34);
+  scale=(rotated?r.height:r.width)/el.offsetWidth||1;radius=el.clientWidth*(isAim ? .50 : .34);
   move(e);
   if(isAim)mouseUsed=false
   urgentInput()
@@ -574,7 +574,7 @@ function joystick(id,isAim){
   active=null;thumb.style.transform='';
   if(isAim){
    touch.pull=0;touch.lock=null;
-   touch.aimTarget=null;touch.tracking=false;touch.fire=false;if(ev!=='pointerup')firePulse=false;el.classList.remove("shooting")
+   touch.aimTarget=null;touch.tracking=false;touch.fire=false;firePulse=false;el.classList.remove("shooting")
   }
   else{touch.move=0;touch.moveGoal=null;touch.jet=false;touch.thrust=0;touch.drop=false}
   urgentInput()
@@ -592,7 +592,7 @@ function takeInput(){
   aim:a,jet:flight||!!touch.jet,thrust:flight?1:(touch.thrust||0),
   drop:!!(keys.KeyS||keys.ArrowDown||touch.drop),fire:firing,reload:!!(keys.KeyR||touch.reload||reloadPulse)}
 }
-let screenW,screenH,vignette,drawBudget=420000,slowFrames=0,fastFrames=0;
+let screenW,screenH,vignette,drawBudget=360000,slowFrames=0,fastFrames=0;
 // Maintain full-rate input and simulation. Reduce only the backing texture if frames slip.
 
 function pace(dt){
@@ -600,10 +600,10 @@ function pace(dt){
  if(worldPrefs.quality!=='auto')return;
  const budget=1/(gameSession?.online?(window.RiftRate.rate()||60):$('fps').value==='auto'?(window.RiftRate?.automatic()||60):Math.min(Number($('fps').value)||60,60));
  if(dt>Math.max(.012,1.35*budget)){slowFrames++;fastFrames=0}else{slowFrames=Math.max(0,slowFrames-.4);fastFrames++}
- if(slowFrames>=14&&drawBudget>225000){
+ if(slowFrames>=9&&drawBudget>225000){
   slowFrames=fastFrames=0;drawBudget=Math.max(225000,Math.round(drawBudget*.78));resize()
- }else if(fastFrames>600&&drawBudget<650000&&!touch.fire&&!mouseFire&&!keys.KeyF){
-  fastFrames=0;drawBudget=Math.min(650000,drawBudget+65000);resize()
+ }else if(fastFrames>900&&drawBudget<480000&&!touch.fire&&!mouseFire&&!keys.KeyF){
+  fastFrames=0;drawBudget=Math.min(480000,drawBudget+40000);resize()
  }
 }
 function resize(){
@@ -774,6 +774,7 @@ function frame(now){
   if(state.stepped){firePulse=false;reloadPulse=false}
   if(cmd)toast(state.commandMessage);
  }
+ if(state.players[0].dead&&!deadBefore){clearInput();urgentInput()}
  hudClock-=dt;if(hudClock<=0||cmd||deadBefore!==!!state.players[0].dead||lastWeapon!==state.players[0].weapon){updateHUD();hudClock=1/10}
  if(poses.size>40)for(const id of poses.keys())if(!state.players.some(q=>q.id===id))poses.delete(id);shown.clear();for(const p of state.players)shown.set(p.id,p);
  if(gameSession.online)previewTrigger(shown.get('you'),input,now);
@@ -784,15 +785,18 @@ function frame(now){
  const target=viewScale(cw,ch,span,zoom,map);
  camScale=camScale?camScale+(target-camScale)*(1-Math.exp(-dt*14)):target;
  let sc=camScale;
- const art=getArt(map),self=shown.get('you'),p=self.dead>500||state.mode==='tdm'&&self.dead>0&&self.dead<2.22?
-  (state.players.find(q=>!q.dead&&q.team===self.team)||state.players.find(q=>!q.dead)||self):self;
- if((deadBefore&&!self.dead)||Math.hypot(camera.x-p.x-(camera.peekX||0),camera.y-p.y-(camera.peekY||0))>260){camera.x=p.x;camera.y=p.y-20}
+ const art=getArt(map),self=shown.get('you'),p=self;
+ // Hold the last view through death and reset once on the next spawn.
+ if(!self.dead&&(deadBefore||Math.hypot(camera.x-p.x-(camera.peekX||0),camera.y-p.y-(camera.peekY||0))>360)){
+   Object.assign(camera,{x:p.x,y:p.y-20,peekX:0,peekY:0,lead:0})
+ }
  deadBefore=!!self.dead;
+ if(!self.dead){
  camera.lead=(camera.lead||0)+(p.vx*worldPrefs.look-(camera.lead||0))*(1-Math.exp(-dt*15));
  // Add a smooth look ahead only for deliberate stick aim. Use the raw
  // stick so aim assist never drags the camera onto a different target.
  const look=touch.tracking&&!self.dead&&worldPrefs.look>0;
- const peek=look?Math.min(.16,worldPrefs.look*2.1):0;
+ const peek=look?Math.min(.045,worldPrefs.look*.66):0;
  const response=1-Math.exp(-dt*8);
  camera.peekX=(camera.peekX||0)*(1-response)+response*peek*cw/sc*Math.cos(aim);
  camera.peekY=(camera.peekY||0)*(1-response)+response*peek*ch/sc*Math.sin(aim);
@@ -800,8 +804,9 @@ function frame(now){
  camera.y+=(p.y-20+camera.peekY-camera.y)*(1-Math.exp(-dt*18));
  
 
+ }
  const x=clip(cw/2-camera.x*sc,cw*.93-map.width*sc,cw*.07),y=clip(ch/2-camera.y*sc,ch*.9-map.height*sc,ch*.1);view={scale:sc,x,y};cameraKick*=Math.exp(-dt*18);
- const tx=x+(Math.random()-.5)*cameraKick,ty=y+(Math.random()-.5)*cameraKick;
+ const bump=!self.dead&&$('shake').checked?Math.min(1,cameraKick*.2):0;const tx=x,ty=y-bump;
  const bw=cw*1.17,bh=ch*1.15;
  ctx.drawImage(art.bg,-(bw-cw)*clip(-x/Math.max(1,map.width*sc-cw),0,1),-(bh-ch)*clip(-y/Math.max(1,map.height*sc-ch),0,1),bw,bh);rect(ctx,0,0,cw,ch,'#02060c73');
 
