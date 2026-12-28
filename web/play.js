@@ -429,17 +429,46 @@ const stickReset=[];
 
 function heldButton(id,key){let el=$(id);el.addEventListener('pointerdown',e=>{e.preventDefault();ensureAudio();el.setPointerCapture(e.pointerId);touch[key]=true;if(key==='reload'){reloadPulse=true;urgentInput()}});for(const ev of ['pointerup','pointercancel','lostpointercapture'])el.addEventListener(ev,()=>touch[key]=false)}
 heldButton('reload','reload');
+// V41.1. Stick travel maps to an intent shared by prediction, LAN and the server.
+// The profile changes control sensitivity without altering server speed limits.
 const stickProfiles={
- precision:{dead:.115,edge:.94,aimZone:.23,tau:.030},
- balanced:{dead:.035,edge:.58,aimZone:.09,tau:.004},
- fast:{dead:.055,edge:.62,aimZone:.12,tau:0}
+ precision:{dead:.13,edge:.98,top:.72,lift:.84,aimZone:.22,tau:.059,moveTau:.042,slop:.012},
+ balanced:{dead:.095,edge:.90,top:.82,lift:.90,aimZone:.17,tau:.041,moveTau:.031,slop:.008},
+ fast:{dead:.06,edge:.76,top:1,lift:1,aimZone:.13,tau:.018,moveTau:.017,slop:.004}
 };
+function stickAngle(v){return Math.atan2(Math.sin(v),Math.cos(v))}
 function settleAim(dt){
- if(touch.aimTarget==null||mouseUsed)return;
- const diff=touch.aimTarget-aim;
- const delta=Math.atan2(Math.sin(diff),Math.cos(diff));
- if(Math.abs(delta)<.001){aim=touch.aimTarget;touch.aimTarget=null}
- else aim+=delta*(1-Math.exp(-dt/touch.aimTau))
+ // Integrate once per rendered frame. Reading input for network packets must
+ // never accelerate the sticks or change the aim between identical samples.
+ if(touch.moveGoal!=null){
+  touch.move+=(touch.moveGoal-touch.move)*(1-Math.exp(-dt/touch.moveTau));
+  if(Math.abs(touch.moveGoal-touch.move)<.001)touch.move=touch.moveGoal
+ }
+ if(touch.aimTarget!=null&&!mouseUsed){
+  const d=stickAngle(touch.aimTarget-aim);
+  const response=touch.aimTau/(1+Math.min(4,Math.abs(d)*5));
+  aim=stickAngle(aim+d*(1-Math.exp(-dt/response)));
+  if(Math.abs(d)<.0005){aim=touch.aimTarget;touch.aimTarget=null}
+ }
+ if(!touch.fire||!$('assist').checked||!state){
+  touch.pull=0;touch.lock=null;return
+ }
+ const p=shown.get('you')||state.players.find(q=>q.id==='you');
+ const cone=worldPrefs.assistCone;
+ let best=Infinity,offset=0,lock=null;
+ if(p&&!p.dead&&cone>0)for(const enemy of state.players){
+  if(enemy.id==='you'||enemy.dead||enemy.shield>0||(p.team>=0&&p.team===enemy.team))continue;
+  const dx=enemy.x-p.x,dy=enemy.y-p.y,dist=Math.hypot(dx,dy);
+  if(dist>850||dist<12)continue;
+  const diff=stickAngle(Math.atan2(dy,dx)-aim);
+  if(Math.abs(diff)>=cone)continue;
+  const cost=Math.abs(diff)-(touch.lock===enemy.id?cone*.24:0);
+  if(cost<best){best=cost;offset=diff;lock=enemy.id}
+ }
+ touch.lock=lock;
+ const pull=lock==null?0:offset*.42*(1-(offset/cone)**2);
+ const old=touch.pull||0;
+ touch.pull=old+(pull-old)*(1-Math.exp(-dt/.055))
 }
 function joystick(id,isAim){
  const el=$(id),thumb=el.querySelector('.thumb');
@@ -452,18 +481,23 @@ function joystick(id,isAim){
   if(dist>radius){dx*=radius/dist;dy*=radius/dist}
   const knob=isAim ? .56 : .78;thumb.style.transform='translate3d('+(dx*knob)+'px,'+(dy*knob)+'px,0)';
   if(isAim){
-   // Small tremors near center should not flip the barrel to the other side.
-   if(dist>radius*(touch.tracking ? .04 : Math.min(.10,feel.aimZone))){
+   // Hold direction in the centre. Require a wider deflection to start
+   // tracking again so crossing the centre cannot generate a stray angle.
+   if(dist>=radius*feel.aimZone){
     const target=Math.atan2(dy,dx);
-    const da=Math.atan2(Math.sin(target-aim),Math.cos(target-aim));
-    if(!touch.tracking||Math.abs(da)>.16||feel.tau<=.005){
-     aim=target;touch.aimTarget=null
+    const d=stickAngle(target-aim);
+    if(!touch.tracking||Math.abs(d)>.72){
+     aim=target;touch.aimTarget=null;touch.pull=0;touch.lock=null
     }else{
-     touch.aimTarget=target;touch.aimTau=feel.tau
+     const prior=touch.aimTarget??aim;
+     if(Math.abs(stickAngle(target-prior))>feel.slop){
+      touch.aimTarget=target;touch.aimTau=feel.tau
+     }
     }
-    mouseUsed=false
+    touch.tracking=true;mouseUsed=false
+   }else if(dist<radius*feel.aimZone*.78){
+    touch.tracking=false;touch.aimTarget=null;touch.pull=0;touch.lock=null
    }
-   touch.tracking=true;
    const edge=dist>=radius*(worldPrefs.trigger-(touch.fire?.064:0));
    if(edge&&!touch.fire)firePulse=true;
    if(!edge&&dist<radius*feel.aimZone)firePulse=false;
@@ -471,9 +505,13 @@ function joystick(id,isAim){
   }else{
    const x=dx/radius,y=dy/radius;
    const u=clip((Math.abs(x)-feel.dead)/(feel.edge-feel.dead),0,1);
-   touch.move=u===0?0:Math.sign(x)*u*(.81+.19*u);
-   touch.jet=y<-(touch.jet ? .18 : .28);
-   touch.thrust=touch.jet?clip((-y-.18)/.5,.26,1):0;
+   const goal=Math.sign(x)*feel.top*u*(.66+.34*u);
+   touch.moveTau=feel.moveTau;
+   // Preserve instant stop and reversal. Smooth acceleration only.
+   if(!goal||!touch.move||touch.move*goal<0)touch.move=.25*goal;
+   touch.moveGoal=goal;
+   touch.jet=y<-(touch.jet ? .22 : .34);
+   touch.thrust=touch.jet?feel.lift*clip((-y-.22)/.67,.20,1):0;
    touch.drop=y>(touch.drop ? .33 : .56)&&y>Math.abs(x)*.9
   }
  }
@@ -504,10 +542,10 @@ function joystick(id,isAim){
   if(e.pointerId!==active)return;
   active=null;thumb.style.transform='';
   if(isAim){
-   if(touch.aimTarget!=null&&ev==='pointerup')aim=touch.aimTarget;
+   touch.pull=0;touch.lock=null;
    touch.aimTarget=null;touch.tracking=false;touch.fire=false;if(ev!=='pointerup')firePulse=false;el.classList.remove("shooting")
   }
-  else{touch.move=0;touch.jet=false;touch.thrust=0;touch.drop=false}
+  else{touch.move=0;touch.moveGoal=null;touch.jet=false;touch.thrust=0;touch.drop=false}
   urgentInput()
  },true)
 }
@@ -517,19 +555,7 @@ function takeInput(){
  if(mouseUsed&&p&&!touch.fire)aim=Math.atan2(mouseY-(p.y*view.scale+view.y),mouseX-(p.x*view.scale+view.x));
  let a=aim;
  const firing=!!(touch.fire||firePulse||mouseFire||keys.KeyF);
- if(p&&touch.fire&&$('assist').checked&&Math.abs(Math.cos(aim))>.1){
-  const cone=worldPrefs.assistCone;
-  let best=cone,offset=0;
-  for(const e of state.players){
-   if(e.id==='you'||e.dead||e.shield>0||(p.team>=0&&p.team===e.team))continue;
-   const dist=Math.hypot(e.x-p.x,e.y-p.y);if(dist>850||dist<12)continue;
-   const target=Math.atan2(e.y-p.y,e.x-p.x);
-   const diff=Math.atan2(Math.sin(target-aim),Math.cos(target-aim));
-   if(Math.abs(diff)<best){best=Math.abs(diff);offset=diff}
-  }
-  // Fade the pull to zero at the edge instead of snapping onto targets.
-  a+=offset*.58*(1-(best/cone)**2)
- }
+ if(touch.fire&&$('assist').checked)a=stickAngle(aim+(touch.pull||0));
  const flight=!!(keys.KeyW||keys.Space||keys.ArrowUp);
  return {autoLoot:state?.mode==='tdm'||$('pickupMode').value==='auto',autoReload:state?.mode==='tdm'||$('reloadMode').value==='auto',move:touch.move||Number(!!(keys.KeyD||keys.ArrowRight))-Number(!!(keys.KeyA||keys.ArrowLeft)),
   aim:a,jet:flight||!!touch.jet,thrust:flight?1:(touch.thrust||0),
