@@ -81,7 +81,7 @@ for(const b of all('#gear button'))b.addEventListener('click',()=>toggleGear(fal
 function weaponStrip(p){
  const w=weapons[p.weapon];
  if(lastWeapon!==p.weapon){
-  lastWeapon=p.weapon;
+  lastWeapon=p.weapon;drawWeapon($('activeGun43'),p.weapon);
   $('switch').title=(w?.name||'Empty')+' · Switch to '+(weapons[p.spare]?.name||'empty');
  }
  updateDock(p);
@@ -97,7 +97,7 @@ function weaponStrip(p){
   $('pickup').dataset.item=item.id;
   drawWeapon($('lootIcon'),item.kind==='gun'?item.weapon:-1);
   if(config.equipment[item.kind])canister($('lootIcon').getContext('2d'),item.kind,105,40,2);
-  setText($('lootName'),item.kind==='gun'?shortGun(item.weapon)+(weapons[item.weapon].evo?' +'+weapons[item.weapon].evo:''):item.kind==='health'?'+ HP':item.power||item.kind)
+  setText($('lootName'),item.kind==='gun'?'Weapon':item.kind==='health'?'+ HP':item.power||item.kind)
  }
  announce()
 }
@@ -201,7 +201,7 @@ function editControls(){
   setText($('using42'),shortGun(avProfile().weapon));setText($('next42'),shortGun(avProfile().secondary));setText($('gunCount'),'Switch');
   $('lobby').hidden=true;let cw=stage.clientWidth,ch=stage.clientHeight,art=getArt(map);
   ctx.drawImage(art.bg,0,0,cw,ch);ctx.drawImage(art.terrain,0,0,cw,ch);
-  drawWeapon($('gunPreview'),avProfile().secondary);setText($('ammo'),'30/30');setText($('clock'),matchPrefs().minutes+':00');
+  drawWeapon($('activeGun43'),avProfile().weapon);drawWeapon($('gunPreview'),avProfile().secondary);setText($('ammo'),'30/30');setText($('clock'),matchPrefs().minutes+':00');
   $('hp').style.width='93%';$('fuel').style.width='80%';$('minimap').getContext('2d').drawImage(art.terrain,0,0,600,320);
  }
  for(const el of controls)if('disabled'in el)el.disabled=false;

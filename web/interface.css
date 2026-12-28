@@ -146,3 +146,38 @@
 #arena42 #stage #hud #gunRack.full42 strong{display:flex;align-items:center;justify-content:center;font-size:var(--mini);color:var(--ice);grid-column:1}
 #arena42 #stage #hud #gunRack.full42 button{height:9cqh;font-size:clamp(9px,min(1.6cqw,2.8cqh),16px)}
 #arena42 #stage #hud #gunRack.full42 button:last-child{grid-column:6/8;background:var(--warm);color:#0d1b23}
+/* V43 compact combat controls */
+#arena42 #stage #hud{--dock:clamp(42px,11.6cqh,66px)}
+#arena42 #stage #hud :is(#using42,#next42,#gunCount,#throwName){display:none!important}
+#arena42 #stage #hud :is(#reload,#switch,#more42,#gearButton,#throw){border-radius:14px;background:#081626ca;border:1px solid #d2e8fa77;box-shadow:0 2px 5px #06152b44}
+#arena42 #stage #hud #reload{width:14cqw;display:grid;grid-template-columns:53% 47%;grid-template-rows:58% 42%;gap:0;padding:.6cqh;border-color:#bded7e}
+#activeGun43{grid-area:1/1/3/2;width:100%;height:100%;object-fit:contain}
+#arena42 #stage #hud #reload #ammo{font-size:clamp(10px,1.55cqw,16px)}
+#arena42 #stage #hud #reload #reloadText{font-size:clamp(9px,1.35cqw,14px)}
+#arena42 #stage #hud #switch{width:11cqw}
+#arena42 #stage #hud #switch canvas{width:88%;height:55%;max-width:none}
+#arena42 #stage #hud #switch i{display:block;width:3.8cqh;height:3.8cqh;color:#cbf68c}
+#arena42 #stage #hud #more42{width:8cqw}
+#arena42 #stage #hud #reload:not(.placed){left:32cqw}
+#arena42 #stage #hud #switch:not(.placed){left:47cqw}
+#arena42 #stage #hud #more42:not(.placed){left:59cqw}
+#arena42 #stage #hud:has(#more42[hidden]) #reload:not(.placed){left:37cqw}
+#arena42 #stage #hud:has(#more42[hidden]) #switch:not(.placed){left:52cqw}
+#arena42 #stage #hud :is(#gearButton,#throw):not(.placed){border-radius:50%;width:var(--dock);height:var(--dock)}
+#arena42 #stage #hud #throw{color:#ffcd82;border:1.5px solid #ffc05eaa;background:#392715d9}
+#arena42 #stage #hud #throw i{width:58%}
+#arena42 #stage #hud #throw b{background:#ffc875;color:#23190d;min-width:1.55em;padding:.12em;border-radius:10px;right:-6%;bottom:0}
+#arena42 #stage #hud #pickup{width:16cqw;border-radius:12px}
+#arena42 #stage #hud #pickup small{font-size:var(--mini)}
+/* V43 • Sea glass and graphite */
+#arena42 #stage{--warm:#69f2cb;--ice:#94d9ff;--panel:#10242b;--line:#304953;--hint:#b0c9cc}
+#arena42 #stage #lobby #home #missionHub{grid-template-columns:24% 1fr 27%;grid-template-rows:1fr 21%;padding:4cqh 3cqw;gap:3cqh 2cqw}
+#arena42 #stage #lobby #home #missionHub nav{background:linear-gradient(155deg,#132e36ef,#081722ef);border:1px solid #87ffdd40;border-radius:3cqh;box-shadow:0 2cqh 6cqh #00121e66}
+#arena42 #stage #lobby #home #missionHub nav button[data-page]:not(#profileLink){background:#a2ede90e!important;border:1px solid #cffffb18!important;border-radius:2cqh!important}
+#arena42 #stage #lobby #home #missionHub .assignment{background:#071a22e6;border-radius:2cqh;border:1px solid #98ffdf38}
+#arena42 #stage #lobby #home #missionHub .hubFoot button{border-radius:2.3cqh!important;box-shadow:none!important}
+#arena42 #stage #lobby #home #missionHub .hubFoot #playOnline{background:linear-gradient(115deg,#95ffdb,#46dec9)!important;color:#062021!important}
+#arena42 #stage :is(#overlay,#access #authForm){background:linear-gradient(130deg,#112b35fa,#091522fa 70%)}
+#arena42 #stage #overlay :is(button,input,select){box-shadow:none!important;border-radius:1.7cqh!important}
+#arena42 #stage #overlay input[type=range]{accent-color:var(--warm)}
+#arena42 #stage #overlay button:active,#arena42 #stage #home button:active{filter:brightness(1.18)}

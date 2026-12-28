@@ -159,7 +159,7 @@ const RiftMotion=(()=>{
        let x=tx,y=ty,d=(ageAtHost+a)*v;
        // Only attach the FIRST frame to the rendered gun. A free projectile
        // never follows subsequent turns, recoil or player movement.
-       if(ageAtHost<=.072&&a<.05){
+       if(ageAtHost<=.095&&(a<.05||players.some(p=>p.id==="you"&&p.voiceId===b.shooter))){
          const p=players.find(p=>p.voiceId===b.shooter);
          if(p&&!p.dead&&(b.hand?p.off:p.weapon)===b.style){
            const tip=ArenaPhysics.muzzle(p,w,!!b.hand);

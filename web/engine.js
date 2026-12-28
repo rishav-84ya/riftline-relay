@@ -271,7 +271,7 @@ function damage(r,p,amount,owner,source,head=false,instant=false){
  if(killer&&killer!==p&&!friendly){killer.hits++;if(head)killer.headshots++}
  event(r,{kind:'hit',burn:source==='Lava',head,x:p.x,y:p.y,color:p.color,life:.35,owner:killer?.voiceId,target:p.voiceId,damage:amount});
  if(!instant&&!p.hp&&p.person%12===10&&!p.powerUsed&&!p.zombie){p.powerUsed=true;p.hp=Math.ceil(p.maxHp*.25);p.shield=2;return}if(!p.hp){p.off=null;p.deaths++;p.jet=false;p.dead=r.mode==='royal'||(r.mode==='zombies'&&p.zombie)||['royal','survival','teamSurvival'].includes(r.mode)&&r.zone?.final?999:r.mode==='tdm'?3:2;
-  if(source!=="Fall"&&p.y<r.map.height-60&&!p.zombie&&p.weapon>=0&&r.items.length<60){const g=p.weapon;r.items.push({id:token(),kind:'gun',weapon:g,ammo:weapons[g].mag,lock:p.id,x:p.x,y:p.y,life:18})}
+  if(source!=="Fall"&&p.y<r.map.height-60&&!p.zombie&&p.weapon>=0&&r.items.length<60){const g=p.weapon;r.items.push({id:token(),kind:'gun',weapon:g,ammo:weapons[g].mag,lock:p.id,x:p.x,y:p.y,life:10})}
   if(killer&&killer!==p&&!friendly){killer.kills++;if(!killer.dead&&killer.person%12===5)killer.hp=Math.min(killer.maxHp,killer.hp+Math.ceil(killer.maxHp*.15));killer.streak++;killer.best=Math.max(killer.best,killer.streak);if(['teams','tdm'].includes(r.mode)){r.scores[killer.team]++;if(r.mode==='tdm'&&r.rules.target&&r.scores[killer.team]>=r.rules.target&&r.winningTeam==null)r.winningTeam=killer.team}r.feed.push({id:++r.eventSeq,killer:killer.name,streak:killer.streak,first:!r.feed.length,zombie:!!killer.zombie,victim:p.name,weapon:source||'Equipment'});r.feed=r.feed.slice(-5);}
   const evo=attack?.tint?attack:null,tint=evo?.tint||Object.values(equipment).find(v=>v.name===source)?.color;event(r,{kind:'death',owner:killer?.voiceId,bonus:friendly?'ally':'',evo:evo?.id,person:p.person,target:p.voiceId,x:p.x,y:p.y,color:p.color,tint,life:.65});
 
@@ -348,7 +348,7 @@ function collect(r,p){
    if(amt<=0)continue;
    held[slot||'ammo']+=amt;if(slot==='ammo')p.reload=0;
    a.ammo-=amt;if(!a.ammo)a.life=0;
-   event(r,{kind:'bonus',target:p.voiceId,bonus:'+'+amt+' '+weapons[a.weapon].name,x:p.x,y:p.y,life:.4})
+   event(r,{kind:'bonus',target:p.voiceId,bonus:'+'+amt+' ammo',x:p.x,y:p.y,life:.4})
   }
  }
 }
@@ -381,19 +381,19 @@ function command(r,p,c,chosen){
  }
  if(r.rules.allGuns&&/^equip[0-9]{1,3}$/.test(c)){
   const id=Number(c.slice(5)),n=stash(p).findIndex(v=>baseOf(v.weapon)===id);
-  if(n>=0){rotate(p,n+1);p.commandMessage=weapons[id].name+' equipped'}
+  if(n>=0){rotate(p,n+1);p.commandMessage=''}
   return
  }
  if(c==='switch'||/^slot[0-3]$/.test(c)){
   const count=1+stash(p).length;
   const n=c==='switch'?1:(+c[4]-p.slot+count)%count;
   if(count<2||c!=='switch'&&+c[4]>=count||!n)return;
-  rotate(p,n);p.commandMessage=weapons[p.weapon].name+' equipped';return
+  rotate(p,n);p.commandMessage='';return
  }
  if(c==='dropGun'){
   if(r.rules.allGuns){p.commandMessage='All weapons equipped';return}
   if(p.weapon<0||r.items.length>=60){p.commandMessage='No weapon to drop or arena full.';return}
-  r.items.push({id:token(),kind:'gun',weapon:p.weapon,ammo:p.ammo,lock:p.id,x:p.x,y:p.y,life:18});
+  r.items.push({id:token(),kind:'gun',weapon:p.weapon,ammo:p.ammo,lock:p.id,x:p.x,y:p.y,life:10});
   const list=stash(p);Object.assign(p,list.shift()||{weapon:-1,ammo:0});pack(p,list);
   p.buffer=0;p.slot=0;p.reload=0;p.cool=.12;p.commandMessage='Weapon dropped';return;
  }
@@ -423,7 +423,7 @@ function command(r,p,c,chosen){
   else if(item.kind==='gun'){if(p.weapon>=0&&1+stash(p).length<r.rules.guns){
     const list=[{weapon:p.weapon,ammo:p.ammo},...stash(p)];
     const start=(list.length-p.slot)%list.length;pack(p,list.slice(start).concat(list.slice(0,start)));p.slot=list.length;
-   }else if(p.weapon>=0)r.items.push({id:token(),kind:'gun',weapon:p.weapon,ammo:p.ammo,lock:p.id,x:p.x,y:p.y,life:18});p.buffer=0;p.weapon=item.weapon;p.ammo=item.ammo;p.reload=0;p.cool=.1;}
+   }else if(p.weapon>=0)r.items.push({id:token(),kind:'gun',weapon:p.weapon,ammo:p.ammo,lock:p.id,x:p.x,y:p.y,life:10});p.buffer=0;p.weapon=item.weapon;p.ammo=item.ammo;p.reload=0;p.cool=.1;}
   else if(r.rules.bombs&&equipment[item.kind]){
    p.inventory.charged=item.kind;r.items=r.items.filter(v=>v!==item);
    p.commandMessage=equipment[item.kind].name+' +25% radius';
@@ -483,13 +483,13 @@ function spawnDrop(r,gun){
  const power=!gun&&Math.random()<.22?['boost','armor','rush','fury'][Math.floor(Math.random()*4)]:null;
  const kind=gun?'gun':power?'power':types[Math.floor(Math.random()*types.length)];
  const weapon=gun?nextGun(r):0;
- r.items.push({id:token(),kind,power,weapon,ammo:weapons[weapon].mag,x,y,life:gun?17:15})
+ r.items.push({id:token(),kind,power,weapon,ammo:weapons[weapon].mag,x,y,life:gun?10:15})
 }
 function updateEquipment(r){
  let live=0;
  for(const obj of r.items)if(obj.y<r.map.height-10&&(obj.life-=DT)>0)r.items[live++]=obj;
  r.items.length=live;
- for(const i of r.items){if(i.ground)continue;i.vy=Math.min(400,(i.vy||0)+500*DT);root.ArenaPhysics.slide(i,0,i.vy*DT,r.map.platforms,9,10,13)}
+ for(const i of r.items){if(i.ground)continue;i.vy=i.kind==="gun"?900:Math.min(400,(i.vy||0)+500*DT);root.ArenaPhysics.slide(i,0,i.vy*DT,r.map.platforms,9,10,13);if(i.ground&&i.kind==="gun")i.life=Math.min(i.life,7)}
  if(!r.rules.allGuns&&(r.gunClock-=DT)<=0){
   r.gunClock+=.99;spawnDrop(r,true)
  }

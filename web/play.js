@@ -463,7 +463,7 @@ heldButton('reload','reload');
 // The profile changes control sensitivity without altering server speed limits.
 const stickProfiles={
  precision:{dead:.13,edge:.98,top:.72,lift:.84,aimZone:.22,tau:.059,moveTau:.042,slop:.012},
- balanced:{dead:.095,edge:.90,top:.82,lift:.90,aimZone:.17,tau:.041,moveTau:.031,slop:.008},
+ balanced:{dead:.095,edge:.90,top:.82,lift:.90,aimZone:.17,tau:.047,moveTau:.025,slop:.012},
  fast:{dead:.06,edge:.76,top:1,lift:1,aimZone:.13,tau:.018,moveTau:.017,slop:.004}
 };
 function stickAngle(v){return Math.atan2(Math.sin(v),Math.cos(v))}
@@ -488,7 +488,7 @@ function settleAim(dt){
  let best=Infinity,offset=0,lock=null;
  if(p&&!p.dead&&cone>0)for(const enemy of state.players){
   if(enemy.id==='you'||enemy.dead||enemy.shield>0||(p.team>=0&&p.team===enemy.team))continue;
-  const dx=enemy.x-p.x,dy=enemy.y-p.y,dist=Math.hypot(dx,dy);
+  const view=shown.get(enemy.id)||enemy;const dx=view.x-p.x,dy=view.y-p.y,dist=Math.hypot(dx,dy);
   if(dist>850||dist<12)continue;
   const diff=stickAngle(Math.atan2(dy,dx)-aim);
   if(Math.abs(diff)>=cone)continue;
@@ -618,7 +618,7 @@ function resize(){
 
 function setText(el,txt){txt=String(txt);if(el.textContent!==txt)el.textContent=txt}
 let presetUntil=0,presetDeath=-1,presetMatch=null;
-function matchPreset(p){const panel=$('matchPreset');if(!['tdm','teams'].includes(state.mode)||state.winner||paused){panel.hidden=true;return}if(presetMatch!==state.matchId||p.deaths!==presetDeath){presetMatch=state.matchId;presetDeath=p.deaths;presetUntil=performance.now()+3000;panel.replaceChildren();const h=document.createElement('strong');h.textContent='';panel.append(h);for(let i=1;i<=3;i++){const a=loadPair(i);const b=document.createElement('button');b.textContent=i+'  '+shortGun(a.weapon)+' / '+shortGun(a.secondary);b.title=b.textContent;b.onclick=e=>{e.stopPropagation();queueGear('preset'+a.weapon+':'+a.secondary);presetUntil=0;panel.hidden=true};panel.append(b)}}panel.hidden=showRanks||state.rules.allGuns||performance.now()>=presetUntil||!!p.deaths&&!p.dead;}
+function matchPreset(p){const panel=$('matchPreset');if(!['tdm','teams'].includes(state.mode)||state.winner||paused){panel.hidden=true;return}if(presetMatch!==state.matchId||p.deaths!==presetDeath){presetMatch=state.matchId;presetDeath=p.deaths;presetUntil=performance.now()+3000;panel.replaceChildren();const h=document.createElement('strong');h.textContent='';panel.append(h);for(let i=1;i<=3;i++){const a=loadPair(i);const b=document.createElement('button');b.textContent='Set '+i;b.title=b.textContent;b.onclick=e=>{e.stopPropagation();queueGear('preset'+a.weapon+':'+a.secondary);presetUntil=0;panel.hidden=true};panel.append(b)}}panel.hidden=showRanks||state.rules.allGuns||performance.now()>=presetUntil||!!p.deaths&&!p.dead;}
 let showRanks=false,scoreRound='',finalSeen='',tableKey='';
 function toggleRanks(show){
  showRanks=show;$('standings').hidden=!show;$('scoreboard').setAttribute('aria-expanded',String(show));
@@ -829,7 +829,7 @@ function frame(now){
  drawFalls(now);
  drawPilotTags(ctx,shown,self,state.mode,sc,tx,ty,cw,ch);
  if(!self.dead&&(!$('gear').hidden||now-lastThrowPointer<145))drawThrowPreview(self,input.aim);
- if(p&&!self.dead){const a=input.aim,bore=ArenaPhysics.mount(a,p.crouch,p.off!=null),ax=p.x+bore.x,ay=p.y+bore.y,crossX=ax+Math.cos(a)*75,crossY=ay+Math.sin(a)*75;line(ctx,ax+Math.cos(a)*39,ay+Math.sin(a)*39,crossX,crossY,'#b7eef151',1);ctx.strokeStyle=hitMarker>0?'#ffda85':'#e9faffbb';ctx.lineWidth=1.4;ctx.beginPath();ctx.arc(crossX,crossY,7,0,Math.PI*2);ctx.stroke();line(ctx,crossX-11,crossY,crossX-4,crossY,'#dcfaffaa');line(ctx,crossX+4,crossY,crossX+11,crossY,'#dcfaffaa');line(ctx,crossX,crossY-11,crossX,crossY-4,'#dcfaffaa');line(ctx,crossX,crossY+4,crossX,crossY+11,'#dcfaffaa');if(hitMarker>0){for(let i=0;i<4;i++){let a2=Math.PI/4+i*Math.PI/2;line(ctx,crossX+Math.cos(a2)*5,crossY+Math.sin(a2)*5,crossX+Math.cos(a2)*14,crossY+Math.sin(a2)*14,'#fff2c1',2)}}}hitMarker=Math.max(0,hitMarker-dt);ctx.restore();
+ if(p&&!self.dead){const hue43=weapons[p.weapon]?.paint||'#dcfaff',a=input.aim,bore=ArenaPhysics.mount(a,p.crouch,p.off!=null),ax=p.x+bore.x,ay=p.y+bore.y,crossX=ax+Math.cos(a)*75,crossY=ay+Math.sin(a)*75;line(ctx,ax+Math.cos(a)*39,ay+Math.sin(a)*39,crossX,crossY,hue43+'88',1);ctx.strokeStyle=hitMarker>0?'#ffda85':hue43;ctx.lineWidth=1.4;ctx.beginPath();ctx.arc(crossX,crossY,7,0,Math.PI*2);ctx.stroke();line(ctx,crossX-11,crossY,crossX-4,crossY,hue43);line(ctx,crossX+4,crossY,crossX+11,crossY,hue43);line(ctx,crossX,crossY-11,crossX,crossY-4,hue43);line(ctx,crossX,crossY+4,crossX,crossY+11,hue43);if(hitMarker>0){for(let i=0;i<4;i++){let a2=Math.PI/4+i*Math.PI/2;line(ctx,crossX+Math.cos(a2)*5,crossY+Math.sin(a2)*5,crossX+Math.cos(a2)*14,crossY+Math.sin(a2)*14,'#fff2c1',2)}}}hitMarker=Math.max(0,hitMarker-dt);ctx.restore();
  // Subtle vignette keeps attention on the battlefield.
  bearing(ctx,p,cw,ch,sc,x,y);if(drawBudget>600000)rect(ctx,0,0,cw,ch,vignette);
 }

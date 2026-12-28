@@ -167,12 +167,12 @@ function chooseNet(mode,peer=false){
  document.querySelector('.hostPanel h3').textContent=online?'Create online room':'Create local room';
  document.querySelector('.joinPanel h3').textContent=online?'Join online room':'Join local room';
  document.querySelector('.joinGuide').textContent=online?'Play from anywhere with internet. Enter your friend’s six-digit PIN.':'Join the host’s hotspot or the same Wi-Fi, then enter the six-digit PIN.';
- showOnline();$('pageTitle').textContent=online?'Online · V42 server':'Play locally'
+ showOnline();$('pageTitle').textContent=online?'Online · V43 server':'Play locally'
 }
 friendButton('Play online · Server',()=>chooseNet('online'));
 const preview=document.createElement('details');
 preview.style.cssText='flex-shrink:0;width:min(90%,360px);color:#c4d9eb;font:14px/1.4 system-ui;text-align:center';
-preview.innerHTML='<summary>V42 test server · Change address</summary><label>Use the same preview on both phones<input id="preview41" type="url" spellcheck="false" aria-label="Cloudflare preview URL" style="display:block;width:100%;font:14px system-ui;padding:8px;user-select:text"></label><button type="button" class="plate">Save server</button><div role="status"></div>';
+preview.innerHTML='<summary>V43 test server · Change address</summary><label>Use the same preview on both phones<input id="preview41" type="url" spellcheck="false" aria-label="Cloudflare preview URL" style="display:block;width:100%;font:14px system-ui;padding:8px;user-select:text"></label><button type="button" class="plate">Save server</button><div role="status"></div>';
 const endpoint=preview.querySelector('input');
 endpoint.value='https://'+CloudMatch.host();
 preview.querySelector('button').onclick=()=>{
@@ -477,7 +477,7 @@ function diagPush(list,v){
 function riftPose(r,q,now,blocks){
   const n=r.net36,log=n?.poses;
   if(!log||log.length<2)return null;
-  const delay=Math.min(112,Math.max(43,r.interval+10+1.5*n.jitter));
+  const delay=Math.min(150,Math.max(43,r.interval+10+1.8*n.jitter));
   const target=now-n.offset-delay;
   if(n.renderAt!==now){
     const elapsed=now-n.renderAt;
@@ -491,7 +491,7 @@ function riftPose(r,q,now,blocks){
   const a=log[j-1],b=log[j];
   const from=a.players.find(x=>x.id===q.id),to=b.players.find(x=>x.id===q.id);
   if(!from||!to||from.dead||to.dead||from.deaths!==q.deaths||to.deaths!==q.deaths||
-     from.falling||to.falling||Math.hypot(to.x-from.x,to.y-from.y)>160)return null;
+     from.falling||to.falling||Math.hypot(to.x-from.x,to.y-from.y)>Math.min(340,160+Math.max(0,b.t-a.t-70)*.6))return null;
   const f=clip((t-a.t)/(b.t-a.t),0,1);
   const extra=clip((t-b.t)/1000,0,.235);
   const angle=to.aim-from.aim;
@@ -512,7 +512,7 @@ function riftPose(r,q,now,blocks){
    const dt=Math.max(0,now-old.at)*.001;
    const dx=sample.x-old.x,dy=sample.y-old.y,d=Math.hypot(dx,dy);
    const max=dt*(Math.max(425,Math.hypot(to.vx,to.vy),Math.hypot(from.vx,from.vy))+105);
-   if(d>max&&d<195){sample.x=old.x+dx*max/d;sample.y=old.y+dy*max/d}
+   if(d>max&&d<340){sample.x=old.x+dx*max/d;sample.y=old.y+dy*max/d}
   }
   views.set(q.id,{at:now,x:sample.x,y:sample.y,deaths:q.deaths});
   return sample
