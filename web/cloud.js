@@ -23,6 +23,7 @@ const CloudMatch=(()=>{
    const ws=new WebSocket('wss://'+host()+'/v41/room/'+code);
    const c=link={ws,pending:new Map(),code};
    ws.onopen=()=>{
+     c.heard=performance.now();
      // After a reconnect, transmit only the most recent movement. Retire
      // older tick promises when that snapshot arrives.
      let latest;
@@ -30,6 +31,7 @@ const CloudMatch=(()=>{
      latest?.send()
    };
    ws.onmessage=e=>{
+     c.heard=performance.now();
      const n=e.data.indexOf('\n'),rid=Number(e.data.slice(0,n)),p=c.pending.get(rid);
      if(!rid&&link===c){
        try{CloudMatch.push?.(receive(e.data.slice(n+1)))}catch(e){console.warn('V41 snapshot',e.message)}
@@ -62,7 +64,12 @@ const CloudMatch=(()=>{
    try{
      const v=await new Promise((ok,no)=>{
        const finish=fn=>v=>{clearTimeout(timer);c.pending.delete(rid);fn(v)};
-       const timer=setTimeout(()=>dispose(c,error('V43 server timed out.')),tick?(ws.readyState===0?4800:1800):8000);
+       // A late movement reply must not tear down a healthy room.
+       const timer=setTimeout(()=>{
+         const why=error('V43 server timed out.');
+         if(tick&&ws.readyState===1&&performance.now()-c.heard<4000)p.reject(why);
+         else dispose(c,why)
+       },tick?(ws.readyState===0?4800:1800):8000);
        const p={tick,resolve:finish(ok),reject:finish(no),send(){
          try{ws.send(body)}catch{dispose(c,error('Network interrupted.'))}
        }};
