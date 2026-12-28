@@ -6,7 +6,7 @@ import {setTimeout as sleep} from 'node:timers/promises';
 const target=process.env.V41_URL||'ws://127.0.0.1:8741';
 if(!/^(ws:\/\/127\.0\.0\.1:\d+|wss:\/\/[\w-]+-riftline-relay\.officialtips527\.workers\.dev)$/.test(target))throw Error('Test servers only');
 const n=Number(process.argv[2]||2);
-assert(Number.isInteger(n)&&n>=2&&n<=10);
+assert(Number.isInteger(n)&&n>=2&&n<=8);
 const files=['config','wire','cloud'].map(f=>readFileSync(new URL('../web/'+f+'.js',import.meta.url),'utf8')).join('\n');
 function client(){
  const metrics={bytes:0,opens:0};
@@ -21,7 +21,7 @@ function client(){
  return {request,metrics};
 }
 const all=Array.from({length:n},client),owner=all[0];
-const first=await owner.request('create',{name:'Leader',mode:'solo',rules:{bombs:true,fly:true,playerHP:1000,ammo:true},profile:{weapon:2}});
+const first=await owner.request('create',{name:'Leader',mode:process.env.TDM?'tdm':'solo',format:process.env.TDM?(n/2)+'v'+(n/2):'auto',rules:{bombs:true,fly:true,ammo:true},profile:{weapon:2}});
 const pin=first.code;
 owner.key=first.key;
 const auth=c=>({code:pin,key:c.key,round:1});
@@ -62,6 +62,8 @@ function send(){
    jobs.push(c.request('sync',{...auth(c),input,riftTag:tag,echo:c.stamp,idle:prev[i]?at-prev[i]:0,fx:c.fx||0}).then(v=>{
      if(v.simTime<=seen[i])return;
      assert.equal(v.host,false);assert.equal(v.state.players.length,n);
+     assert(v.state.players.every(q=>q.maxHp===250));
+     if(process.env.TDM)for(const team of [0,1])assert.equal(v.state.players.filter(q=>q.team===team).length,n/2);
      assert.equal(v.state.players[0].id,'you');
      const t=performance.now();
      if(prev[i])times[i].push(t-prev[i]);
@@ -81,6 +83,6 @@ function stats(a){
  const q=k=>+v[Math.ceil(v.length*k)-1].toFixed(2);
  return {n:v.length,median:q(.5),p95:q(.95),p99:q(.99),max:q(1)};
 }
-console.log(JSON.stringify({target,players:n,elapsed:+elapsed.toFixed(2),ticksPerSec:+(1000*gaps.length/gaps.reduce((a,b)=>a+b,0)).toFixed(2),tickMs:stats(gaps),ticksOver50:gaps.filter(n=>n>50).length,inputToSnapshotMs:stats(lag),clientUpdateMs:stats(times.flat()),bytesPerSecond:bytes,opens:all.map(c=>c.metrics.opens),errors,shots},null,2));
+console.log(JSON.stringify({mode:process.env.TDM?"tdm":"solo",target,players:n,elapsed:+elapsed.toFixed(2),ticksPerSec:+(1000*gaps.length/gaps.reduce((a,b)=>a+b,0)).toFixed(2),tickMs:stats(gaps),ticksOver50:gaps.filter(n=>n>50).length,inputToSnapshotMs:stats(lag),clientUpdateMs:stats(times.flat()),bytesPerSecond:bytes,opens:all.map(c=>c.metrics.opens),errors,shots},null,2));
 await Promise.all(all.map(c=>c.request('leave',auth(c))));
 assert(!errors&&shots>0&&gaps.length>400&&all.every(c=>c.metrics.opens===1));

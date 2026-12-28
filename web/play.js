@@ -309,7 +309,7 @@ for(const key of ['drillTarget','lanTarget']){
 }
 $('practiceBombs').checked=read('practiceBombs',true);
 $('practiceBombs').onchange=()=>save('practiceBombs',$('practiceBombs').checked);
-function matchPrefs(){return {target:+$('drillTarget').value,bombs:$('practiceBombs').checked,skill:worldPrefs.skill,bots:worldPrefs.bots,ammo:worldPrefs.infinite,fly:worldPrefs.flight,playerHP:+$('drillHP').value||100,minutes:+$('minutes').value,guns:+$('gunsMax').value,frags:+$('frags').value}}
+function matchPrefs(){return {target:+$('drillTarget').value,bombs:$('practiceBombs').checked,skill:worldPrefs.skill,bots:worldPrefs.bots,ammo:worldPrefs.infinite,fly:worldPrefs.flight,playerHP:+$('drillHP').value||250,minutes:+$('minutes').value,guns:+$('gunsMax').value,frags:+$('frags').value}}
 function syncAutoReload(){
  const enabled=read('reloadMode',read('autoReload',true)?'auto':'manual')==='auto';$('autoReload').classList.toggle('active',enabled);
  $('autoReload').setAttribute('aria-pressed',String(enabled));$('autoReload').title='Auto reload '+(enabled?'on':'off');
@@ -618,7 +618,7 @@ function resize(){
 
 function setText(el,txt){txt=String(txt);if(el.textContent!==txt)el.textContent=txt}
 let presetUntil=0,presetDeath=-1,presetMatch=null;
-function matchPreset(p){const panel=$('matchPreset');if(!['tdm','teams'].includes(state.mode)||state.winner||paused){panel.hidden=true;return}if(presetMatch!==state.matchId||p.deaths!==presetDeath){presetMatch=state.matchId;presetDeath=p.deaths;presetUntil=performance.now()+3000;panel.replaceChildren();const h=document.createElement('strong');h.textContent='';panel.append(h);for(let i=1;i<=3;i++){const a=loadPair(i);const b=document.createElement('button');b.textContent='Set '+i;b.title=b.textContent;b.onclick=e=>{e.stopPropagation();queueGear('preset'+a.weapon+':'+a.secondary);presetUntil=0;panel.hidden=true};panel.append(b)}}panel.hidden=showRanks||state.rules.allGuns||performance.now()>=presetUntil||!!p.deaths&&!p.dead;}
+function matchPreset(p){const panel=$('matchPreset');if(!state.practice||gameSession?.online||state.winner||paused){panel.hidden=true;return}if(presetMatch!==state.matchId||p.deaths!==presetDeath){presetMatch=state.matchId;presetDeath=p.deaths;presetUntil=performance.now()+3000;panel.replaceChildren();const h=document.createElement('strong');h.textContent='';panel.append(h);for(let i=1;i<=3;i++){const a=loadPair(i);const b=document.createElement('button');b.textContent='Set '+i;b.title=b.textContent;b.onclick=e=>{e.stopPropagation();queueGear('preset'+a.weapon+':'+a.secondary);presetUntil=0;panel.hidden=true};panel.append(b)}}panel.hidden=showRanks||state.rules.allGuns||performance.now()>=presetUntil||!!p.deaths&&!p.dead;}
 let showRanks=false,scoreRound='',finalSeen='',tableKey='';
 function toggleRanks(show){
  showRanks=show;$('standings').hidden=!show;$('scoreboard').setAttribute('aria-expanded',String(show));

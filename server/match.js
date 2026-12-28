@@ -59,6 +59,10 @@ export class Match {
     let r=this.world;
     const fresh=d.action==='create'||d.action==='join';
     const settings=(fresh||d.action==='configure')?{...d,format:typeof d.format==='string'?d.format:'auto'}:null;
+    if(d.action==='create'||d.action==='configure'){
+      if(d.mode!=null&&!['solo','tdm'].includes(d.mode))return fail('Choose Free for all or TDM.',400);
+      if(d.mode==='tdm'&&!['1v1','2v2','3v3','4v4'].includes(settings.format))return fail('Use balanced teams of one to four.',400);
+    }
     if(fresh){
       if(socket.key)return fail('Already seated.');
       if(d.action==='create'){
@@ -95,15 +99,15 @@ export class Match {
       if(r.stage!=='waiting')return fail('Match already started.');
       if(d.action==='configure'){
         const cap=teamModes.has(d.mode)?S.sizes(settings.format).reduce((a,b)=>a+b,0):
-          Number.isInteger(d.rules?.maxPlayers)?bounded(d.rules.maxPlayers,2,10):10;
+          Number.isInteger(d.rules?.maxPlayers)?bounded(d.rules.maxPlayers,2,8):8;
         if(cap<r.players.size)return fail('Too many players for these settings.');
         E.configureOnline(r,settings);
       }else{
         if(r.players.size<(r.format==='auto'?2:this.limit))return fail('Waiting for players.');
         this.controls=Object.create(null);r.takeovers=[];this.prior=[];this.revision++;
-        for(const s of this.seats.values()){
+        this.sendPhase=0;let group=0;for(const s of this.seats.values()){
           s.tag=s.fireEdge=s.reloadEdge=s.extendAt=0;s.pending=s.stream=null;s.stamps=[];s.inFlight=[];s.pressure=0;s.slow=false;s.delay=s.nextSend=s.lastSend=s.echo=0;
-          s.p.ack=0;s.p.ackAt=0;
+          s.sendPhase=group++%2;s.p.ack=0;s.p.ackAt=0;
         }
         E.startRound(r,now);this.gap=0;this.periods=[];this.cursor=0;
       }
@@ -143,7 +147,7 @@ export class Match {
       if(delay>=0&&delay<350)p.latency=Math.min(200,p.latency==null?delay:p.latency*.78+delay*.22);
     }
     let command=typeof i.command==='string'?i.command.slice(0,20):'';
-    if(command.startsWith('preset')&&!p.dead&&now>r.startAt+1800)command='';
+    if(command.startsWith('preset'))command='';
     if(command.startsWith('extend')){
       if(p!==this.owner||now<seat.extendAt||r.time>=3600)command='';
       else if(count(i.commandId)>p.commandAck)seat.extendAt=now+1000;
@@ -213,6 +217,7 @@ export class Match {
       if(now-i.at>160){i.move=0;i.jet=i.drop=false;i.thrust=0}
     }
     E.advance(r,this.controls,now);
+    this.sendPhase^=1;
     if(r.stage==='waiting'){
       for(const p of r.players.values())if(p.bot)r.players.delete(p.id);
     }
@@ -225,11 +230,13 @@ export class Match {
       // per recipient; continue processing inputs at the full tick rate.
       // Keep a sparse probe for temporary stalls and never suppress the lobby.
       if(r.stage==='playing'){
-        const large=r.players.size>=6||seat.slow;
+        const wide=r.players.size>=6;
+        if(wide&&seat.sendPhase!==this.sendPhase)continue;
+        const large=wide||seat.slow;
         const window=bounded(Math.ceil((seat.delay||0)/(large?66:33))+1,large?3:6,large?7:12);
         if(now<seat.nextSend||(seat.inFlight.length>=window&&now-seat.lastSend<320))continue;
         seat.lastSend=now;
-        seat.nextSend=now+(large?58:0);
+        seat.nextSend=now+(large&&!wide?58:0);
         seat.inFlight.push(now);
         if(seat.inFlight.length>12)seat.inFlight.shift();
       }

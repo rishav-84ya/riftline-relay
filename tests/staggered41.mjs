@@ -6,7 +6,7 @@ import {setTimeout as sleep} from 'node:timers/promises';
 const target=process.env.V41_URL||'ws://127.0.0.1:8741';
 if(!/^(ws:\/\/127\.0\.0\.1:\d+|wss:\/\/[\w-]+-riftline-relay\.officialtips527\.workers\.dev)$/.test(target))throw Error('Test servers only');
 const n=Number(process.argv[2]||2);
-assert(Number.isInteger(n)&&n>=2&&n<=10);
+assert(Number.isInteger(n)&&n>=2&&n<=8);
 const files=['config','wire','cloud'].map(f=>readFileSync(new URL('../web/'+f+'.js',import.meta.url),'utf8')).join('\n');
 function client(){
  const metrics={bytes:0,opens:0};

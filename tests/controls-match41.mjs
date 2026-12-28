@@ -47,7 +47,7 @@ function client(_,slot){
  return {request,metrics,stick:controller(),slot};
 }
 const all=Array.from({length:n},client);if(trial===2)all.reverse();const owner=all[0];
-const first=await owner.request('create',{name:'Leader',mode:'solo',rules:{bombs:true,fly:true,playerHP:1000,ammo:true},profile:{weapon:2}});
+const first=await owner.request('create',{name:'Leader',mode:'solo',rules:{bombs:true,fly:true,playerHP:250,ammo:true},profile:{weapon:2}});
 const pin=first.code;
 owner.key=first.key;
 const auth=c=>({code:pin,key:c.key,round:1});

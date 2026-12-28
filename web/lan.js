@@ -94,7 +94,7 @@ const LocalMatch=(()=>{
    if(r.stage!=='waiting')return fail('Room settings are locked after the match starts.');
    const nextMode=['teams','tdm','royal','teamSurvival'].includes(d.mode)?d.mode:'solo';
    const nextFormat=teamModes.has(nextMode)?d.format==='auto'?'2v2':S.sizes(d.format).join('v'):'auto';
-   const requestedLimit=Number(d.rules?.maxPlayers),nextLimit=teamModes.has(nextMode)?S.total(nextFormat):Number.isInteger(requestedLimit)?Math.max(2,Math.min(10,requestedLimit)):10;
+   const requestedLimit=Number(d.rules?.maxPlayers),nextLimit=teamModes.has(nextMode)?S.total(nextFormat):Number.isInteger(requestedLimit)?Math.max(2,Math.min(8,requestedLimit)):8;
    if(r.players.size>nextLimit)return fail('Room has '+r.players.size+' players. Increase its capacity before applying these rules.');
    E.configureOnline(r,d);
    fixed=['teams','tdm','royal','teamSurvival'].includes(r.mode)&&r.format!=='auto';

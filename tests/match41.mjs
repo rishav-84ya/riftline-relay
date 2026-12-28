@@ -33,7 +33,7 @@ assert.equal(input(b,2,{move:99,hp:99999,x:50000,fire:true,aim:0,commandId:1,com
 assert.equal(input(b,1,{move:-1}).status,429);
 assert.equal(r.now,start);
 tick(34);
-assert(q.x<50000&&q.hp<=100&&q.input.move===1);
+assert(q.x<50000&&q.hp===250&&q.maxHp===250&&q.input.move===1);
 assert.equal(q.commandAck,1);assert.equal(r.devices.length,1);
 assert.equal(b.frames.at(-1).state.ack,2);
 assert(q.shotSeq>0);

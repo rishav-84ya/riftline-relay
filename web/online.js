@@ -2,8 +2,7 @@
 // Inputs use ordered sequence numbers. Actions carry a monotonically increasing
 // command ID and remain queued until the match acknowledges them.
 const Squad=SkyfallConfig.squads;
-const multi=Array.from({length:9},(_,n)=>Array(n+2).fill(1).join('v'));
-const formats=['auto',...multi,...Array.from({length:25},(_,n)=>(1+Math.floor(n/5))+'v'+(1+n%5))];
+const formats=['auto','1v1','2v2','3v3','4v4'];
 function formatLabel(f){
  if(f==='auto')return 'Auto teams';
  const sizes=f.split('v').map(Number);
@@ -15,40 +14,26 @@ if(formats.includes(read('botSize','auto')))$('botSize').value=read('botSize','a
 const uniforms=Squad.bands(read('uniforms',[2,6]));
 function renderSides(prefix){
  const select=$(prefix==='bot'?'botSize':prefix==='room'?'roomTeamSize':'teamSize'),wrap=$(prefix+'Sides');
- let sizes=select.value==='auto'?[2,2]:select.value.split('v').map(Number);
- const palette=[2,6,0,1,3,4,5,7,8,9];
- const boxes=sizes.map((n,t)=>{
-  const row=document.createElement('div'),chip=document.createElement('button');
-  chip.style.color=avatars.colors[uniforms[t]];chip.textContent='● '+Squad.letter(t);chip.title='Change team color';
-  chip.onclick=()=>{do{uniforms[t]=palette[(palette.indexOf(uniforms[t])+1)%palette.length]}while(uniforms.some((c,j)=>j!==t&&c===uniforms[t]));save('uniforms',uniforms);renderSides(prefix)};
-  row.append(chip);
-  if(sizes.length===2)for(let i=1;i<=5;i++){
-   const b=document.createElement('button');b.textContent=i;b.classList.toggle('active',n===i);
-   b.onclick=()=>{sizes[t]=i;select.value=sizes.join('v');renderSides(prefix)};
-   row.append(b)
-  }
-  return row
- });
- const count=document.createElement('select');
- count.setAttribute('aria-label','Team count and players per team');
- count.add(new Option('2 teams','2v2'));
- for(const f of multi){
-  const n=f.split('v').length;
-  count.add(new Option(n+' teams · 1 player each',f))
+ const group=document.createElement('div');
+ group.setAttribute('role','group');group.setAttribute('aria-label','Two teams · players per side');
+ if(!formats.includes(select.value)||select.value==='auto')select.value='2v2';
+ for(const f of formats.slice(1)){
+   const b=document.createElement('button');b.textContent=f;b.classList.toggle('active',select.value===f);
+   b.setAttribute('aria-pressed',String(select.value===f));
+   b.onclick=()=>{select.value=f;if(prefix==='room')$('maxPlayers').value=Squad.total(f);renderSides(prefix)};
+   group.append(b)
  }
- count.value=sizes.length===2?'2v2':select.value;
- count.onchange=()=>{select.value=count.value;renderSides(prefix)};
- wrap.replaceChildren(...boxes,count)
+ wrap.replaceChildren(group)
 }
 function capacity(v){return v.format==='auto'?2:v.limit}
 function ruleText(v){
  const name=v.mode==='tdm'?'TDM':v.mode==='royal'?'Team Royal':v.mode==='teamSurvival'?'Team Survival':v.mode==='teams'?(v.format==='auto'?'Teams':v.format):v.mode==='survival'?'Survivor':'Free for all';
  const r=v.rules;
- return name+(v.mode==='tdm'?(r.target?' to '+r.target:' timed'):'')+' · '+(r.playerHP||100)+' HP · '+r.minutes+' min · '+(r.allGuns?'All':r.guns)+' guns · '+(r.bombs?'∞':r.frags)+' frags'+(r.ammo?' · ∞ ammo':'')+(r.fly?' · ∞ flight':'')
+ return name+(v.mode==='tdm'?(r.target?' to '+r.target:' timed'):'')+' · '+(r.playerHP||250)+' HP · '+r.minutes+' min · '+(r.allGuns?'All':r.guns)+' guns · '+(r.bombs?'∞':r.frags)+' frags'+(r.ammo?' · ∞ ammo':'')+(r.fly?' · ∞ flight':'')
 }
-for(const [id,n,max,base] of [['maxPlayers',2,10,null],['lanTime',1,60,'minutes'],['lanGuns',1,4,'gunsMax'],['lanFrags',0,12,'frags']]){
+for(const [id,n,max,base] of [['maxPlayers',2,8,null],['lanTime',1,60,'minutes'],['lanGuns',1,4,'gunsMax'],['lanFrags',0,12,'frags']]){
  for(let k=n;k<=max;k++)$(id).add(new Option(String(k),String(k)));
- $(id).value=base?$(base).value:read(id,10);
+ $(id).value=base?$(base).value:Math.min(8,read(id,8));
  $(id).onchange=()=>{save(base||id,+$(id).value);if(base)$(base).value=$(id).value}
 }
 function ruleLocks(){
@@ -57,24 +42,24 @@ function ruleLocks(){
 for(const id of ['freeAmmo','freeFly','freeBombs','allGuns']){
  $(id).checked=read(id,id==='freeBombs');$(id).onchange=()=>{save(id,$(id).checked);ruleLocks()}
 }
-$('lanHP').value=String(read('lanHP',100));$('lanHP').onchange=()=>save('lanHP',+$('lanHP').value);
+$('lanHP').value=String(read('lanHP',250));$('lanHP').onchange=()=>save('lanHP',+$('lanHP').value);
 function lanPrefs(){
- return {...matchPrefs(),target:+$('lanTarget').value,playerHP:+$('lanHP').value||100,minutes:+$('lanTime').value,guns:+$('lanGuns').value,frags:+$('lanFrags').value,maxPlayers:+$('maxPlayers').value,ammo:$('freeAmmo').checked,fly:$('freeFly').checked,bombs:$('freeBombs').checked,allGuns:$('allGuns').checked}
+ return {...matchPrefs(),target:+$('lanTarget').value,playerHP:+$('lanHP').value||250,minutes:+$('lanTime').value,guns:+$('lanGuns').value,frags:+$('lanFrags').value,maxPlayers:+$('maxPlayers').value,ammo:$('freeAmmo').checked,fly:$('freeFly').checked,bombs:$('freeBombs').checked,allGuns:$('allGuns').checked}
 }
 function openRoomOptions(editing=false){
  editingRoom=editing;returnToRoom=!editing;openPage('roomOptions');
  if(editing&&room?.roomInfo){
   const v=room.roomInfo;rule=v.mode==='tdm'?'tdm':'solo';useTeamField=v.mode==='tdm';selectMap(v.mapIndex);
-  $('lanTarget').value=String(v.rules.target||0);$('lanHP').value=String(v.rules.playerHP||100);$('teamSize').value=v.format||'auto';$('lanTime').value=v.rules.minutes;$('lanGuns').value=v.rules.guns;$('lanFrags').value=v.rules.frags;
+  $('lanTarget').value=String(v.rules.target||0);$('lanHP').value=String(v.rules.playerHP||250);$('teamSize').value=v.format||'auto';$('lanTime').value=v.rules.minutes;$('lanGuns').value=v.rules.guns;$('lanFrags').value=v.rules.frags;
   $('freeAmmo').checked=v.rules.ammo;$('freeFly').checked=v.rules.fly;$('freeBombs').checked=v.rules.bombs;$('allGuns').checked=v.rules.allGuns;
   $('maxPlayers').value=v.limit;
   for(const b of all('[data-rule]')){b.classList.toggle('active',b.dataset.rule===rule);b.setAttribute('aria-pressed',String(b.dataset.rule===rule))}
  }
  const fixed=rule==='tdm';$('lanLimit').hidden=fixed;$('lanGoal').hidden=!fixed;
  $('roomTeamSize').value=$('teamSize').value;
- if(fixed&&!/^([1-5])v([1-5])$/.test($('roomTeamSize').value))$('roomTeamSize').value='2v2';
+ if(fixed&&!formats.slice(1).includes($('roomTeamSize').value))$('roomTeamSize').value='2v2';
  $('maxPlayers').disabled=fixed;
- if(!editing)$('maxPlayers').value=fixed?Squad.total($('roomTeamSize').value):read('maxPlayers',10);
+ if(!editing)$('maxPlayers').value=fixed?Squad.total($('roomTeamSize').value):Math.min(8,read('maxPlayers',8));
  if(!editing){$('lanTime').value=$('minutes').value;$('lanGuns').value=$('gunsMax').value;$('lanFrags').value=$('frags').value}
  $('roomSides').hidden=!fixed;if(fixed)renderSides('room');
  thumbnail('roomMapPreview');setText($('roomMapName'),map.name);
@@ -98,21 +83,21 @@ $('roomMapPick').onclick=()=>{returnToOptions=true;returnToRoom=true;openPage('f
 const statusText=(id,message,bad=false)=>{setText($(id),message);$(id).classList.toggle('warn',bad)};
 function pickRule(next){
  rule=(next==='tdm')?'tdm':'solo';const teams=rule==='tdm';$('lanLimit').hidden=teams;$('lanGoal').hidden=!teams;fieldMode(teams);thumbnail('arenaPreview');thumbnail('roomMapPreview');
- if(!teams)$('maxPlayers').value=read('maxPlayers',10);
+ if(!teams)$('maxPlayers').value=Math.min(8,read('maxPlayers',8));
  if(teams){
   if($('teamSize').value==='auto')$('teamSize').value='2v2';
-  if(!/^([1-5])v([1-5])$/.test($('roomTeamSize').value)&&!multi.includes($('roomTeamSize').value))$('roomTeamSize').value='2v2';
+  if(!formats.slice(1).includes($('roomTeamSize').value))$('roomTeamSize').value='2v2';
 
  }
  const prefix=page==='roomOptions'?'room':'host';
  $('hostSides').hidden=prefix==='room'||!teams;$('roomSides').hidden=prefix!=='room'||!teams;
  if(page==='roomOptions')$('maxPlayers').disabled=teams;
  renderSides(prefix);
- if(page==='roomOptions'){if(teams){$('maxPlayers').value=Squad.total($('roomTeamSize').value)}else $('maxPlayers').value=read('maxPlayers',10)}
+ if(page==='roomOptions'){if(teams){$('maxPlayers').value=Squad.total($('roomTeamSize').value)}else $('maxPlayers').value=Math.min(8,read('maxPlayers',8))}
  if(page==='online')statusText('roomError',
   rule==='royal'?'One life · Last team inside the shrinking ring wins':
   rule==='teamSurvival'?'Respawns until the final 15% · Teams inside the shrinking ring':
-  teams?'Pick a squad · Tap a letter to change its color':
+  teams?'Two teams · Choose players per side':
   'Up to '+$('maxPlayers').value+' players · Timed match');
  for(const b of all('[data-rule]')){
   b.classList.toggle('active',b.dataset.rule===rule);

@@ -208,3 +208,7 @@
 #arena42 #stage #hud #aimStick.shooting .thumb{background:#43f28be3!important;color:#071e1d!important}
 #arena42 #stage #hud #movementStick{border:1.5px solid #bcdeff9e;background:#0c193449;box-shadow:none}
 #arena42 #stage #hud :is(#switch,#reload,#more42,#strip){border:1px solid #a6caff61!important;background:#081529ba!important;box-shadow:none!important;border-radius:1.8cqh!important}
+#arena42 #stage #overlay .sides>div{display:flex;gap:.7cqw;grid-column:1/-1}
+#arena42 #stage #overlay .sides>div button{flex:1;min-height:30px}
+#arena42 #stage #overlay #drills{grid-template-columns:1fr 1fr;grid-template-rows:auto}
+#arena42 #stage #overlay #drills button{flex:1;min-height:12cqh}

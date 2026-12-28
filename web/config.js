@@ -77,12 +77,12 @@ const powers=['Dragon Fury','Frozen Domain','Shadow Walk','Immortal Shield','Lig
 avatars.people.push('Dragon','Glacier','Phantom','Titan','Thunder','Reaper','Venom','Falcon','Nexus','Destroyer','Phoenix','Hunter');
 avatars.powers=avatars.people.map((_,i)=>powers[i%12]);
 const squads = {
- sizes(f){return /^[1-5](v[1-5]){1,9}$/.test(f)&&this.total(f)<=10?f.split('v').map(Number):[2,2]},
+ sizes(f){return ['1v1','2v2','3v3','4v4'].includes(f)?f.split('v').map(Number):[2,2]},
  total(f){return f.split('v').reduce((a,n)=>a+Number(n),0)},
  letter(i){return 'ABCDEFGHIJ'[i]||String(i+1)},
  bands(input){
   const bands=[];
-  for(let i=0;i<10;i++){
+  for(let i=0;i<2;i++){
    const n=input?.[i];
    bands.push(Number.isInteger(n)&&avatars.colors[n]&&!bands.includes(n)?n:[2,6,0,1,3,4,5,7,8,9].find(c=>!bands.includes(c)))
   }

@@ -30,7 +30,7 @@ function spawn(p){
   })[0];
  const chosen=teamSpawn?spots.slice().sort((a,b)=>(Math.hypot(a.x-teamSpawn[0],a.y-teamSpawn[1])-a.score*.15)-(Math.hypot(b.x-teamSpawn[0],b.y-teamSpawn[1])-b.score*.15))[0]:nearbyZombie||(p.room.practice&&!p.bot&&!p.deaths?spots.find(v=>v.x>540&&v.x<1230&&v.y>420&&v.y<1000):null)||spots.sort((a,b)=>b.score-a.score)[0];
  const {x,y}=chosen;
- Object.assign(p,{boost:0,falling:0,swapLock:0,rescue:0,rush:0,fury:0,zoneHit:0,infiniteFly:p.room.rules.fly,x,y,prevX:x,prevY:y,vx:0,vy:0,maxHp:p.zombie?100:(p.room.practice&&p.bot?100:p.room.rules.playerHP||100),hp:p.zombie?100:(p.room.practice&&p.bot?100:p.room.rules.playerHP||100),fuel:100,exhausted:false,stride:0,
+ Object.assign(p,{boost:0,falling:0,swapLock:0,rescue:0,rush:0,fury:0,zoneHit:0,infiniteFly:p.room.rules.fly,x,y,prevX:x,prevY:y,vx:0,vy:0,maxHp:p.zombie?100:(p.room.rules.playerHP||250),hp:p.zombie?100:(p.room.rules.playerHP||250),fuel:100,exhausted:false,stride:0,
   weapon:p.loadout,ammo:weapons[p.loadout].mag,spare:p.room.rules.guns>1?p.secondary:-1,spareAmmo:p.room.rules.guns>1?weapons[p.secondary].mag:0,slot:0,reserve:p.room.rules.guns>=3&&baseOf(p.loadout)!==0&&baseOf(p.secondary)!==0?[{weapon:0,ammo:weapons[0].mag}]:[],grenadeLimit:p.room.rules.frags,cutterLock:Math.max(0,p.cutterLock||0),tossLock:0,
   trigger:false,buffer:0,reload:0,cool:0,shield:1.6,ground:true,inventory:Object.fromEntries(Object.entries(equipment).map(([k,v])=>[k,k==='grenade'?p.room.rules.frags:v.count])),
   powerClock:12,powerUsed:false,streak:0,dead:0,aim:x<p.room.map.width/2?0:Math.PI,jet:false,crouch:false,drop:0,shotSeq:0,think:0,lift:false,brain:null,floodClock:0});
@@ -56,7 +56,7 @@ function rotate(p,n=1){
 }
 function limits(raw={}){
  const check=(v,lo,hi,d)=>Number.isInteger(v)&&v>=lo&&v<=hi?v:d;
- return {target:[40,80,120,160,200,240,280,320].includes(raw?.target)?raw.target:0,playerHP:[100,150,200,300,500,1000].includes(raw?.playerHP)?raw.playerHP:100,maxPlayers:check(raw?.maxPlayers,2,10,10),ammo:raw?.ammo===true,fly:raw?.fly===true,bombs:raw?.bombs===true,allGuns:raw?.allGuns===true,minutes:check(raw?.minutes,1,60,3),guns:raw?.allGuns===true?arsenal.length:check(raw?.guns,1,4,2),frags:check(raw?.frags,0,12,3)}
+ return {target:[40,80,120,160,200,240,280,320].includes(raw?.target)?raw.target:0,playerHP:[100,150,200,250,300,500,1000].includes(raw?.playerHP)?raw.playerHP:250,maxPlayers:check(raw?.maxPlayers,2,8,8),ammo:raw?.ammo===true,fly:raw?.fly===true,bombs:raw?.bombs===true,allGuns:raw?.allGuns===true,minutes:check(raw?.minutes,1,60,3),guns:raw?.allGuns===true?arsenal.length:check(raw?.guns,1,4,2),frags:check(raw?.frags,0,12,3)}
 }
 function gatesFor(mapIndex){return (maps[mapIndex].gates||[]).map(([x,y,w,h,period,openDuration],id)=>({id,block:[x,y,w,h],period,openDuration,elapsed:0,open:false}))}
 function roomMap(mapIndex,gates,mode){
@@ -369,7 +369,7 @@ function well(r,p,i){
 }
 
 function command(r,p,c,chosen){
- if(/^preset\d{1,3}:\d{1,3}$/.test(c)&&teamModes.has(r.mode)&&!r.rules.allGuns){const [a,b]=c.slice(6).split(':').map(Number);if(!activeIds.has(a)||!activeIds.has(b)||baseOf(a)===baseOf(b))return;p.buffer=0;p.loadout=a;p.secondary=b;if(!p.dead){p.weapon=a;p.ammo=weapons[a].mag;p.spare=r.rules.guns>1?b:-1;p.spareAmmo=weapons[b].mag;p.slot=0;p.reserve=r.rules.guns>=3&&baseOf(a)!==0&&baseOf(b)!==0?[{weapon:0,ammo:weapons[0].mag}]:[];p.reload=0}return}
+ if(/^preset\d{1,3}:\d{1,3}$/.test(c)&&r.practice&&!r.rules.allGuns){const [a,b]=c.slice(6).split(':').map(Number);if(!activeIds.has(a)||!activeIds.has(b)||baseOf(a)===baseOf(b))return;p.buffer=0;p.loadout=a;p.secondary=b;if(!p.dead){p.weapon=a;p.ammo=weapons[a].mag;p.spare=r.rules.guns>1?b:-1;p.spareAmmo=weapons[b].mag;p.slot=0;p.reserve=r.rules.guns>=3&&baseOf(a)!==0&&baseOf(b)!==0?[{weapon:0,ammo:weapons[0].mag}]:[];p.reload=0}return}
  if(c==='extendKills'){
   if((!r.practice&&p!==r.players.values().next().value)||r.mode!=='tdm'||!r.rules.target||r.winner)return;
   r.rules.target=r.rules.target===320?0:r.rules.target+40;
