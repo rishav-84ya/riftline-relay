@@ -24,8 +24,18 @@ const all=Array.from({length:n},client),owner=all[0];
 const first=await owner.request('create',{name:'Leader',mode:'solo',rules:{bombs:true,fly:true,playerHP:1000,ammo:true},profile:{weapon:2}});
 const pin=first.code;
 owner.key=first.key;
-for(const [i,c] of all.entries())if(i)c.key=(await c.request('join',{code:pin,name:'Guest'+i,profile:{weapon:i%8}})).key;
 const auth=c=>({code:pin,key:c.key,round:1});
+// Maintain lobby seats while the remaining WebSocket handshakes complete,
+// just like the application's waiting screen.
+const lobby=setInterval(()=>{
+  for(const c of all)if(c.key)c.request('sync',{...auth(c),round:0}).catch(()=>{});
+},500);
+try{
+ await Promise.all(all.slice(1).map(async(c,k)=>{
+   const i=k+1;
+   c.key=(await c.request('join',{code:pin,name:'Guest'+i,profile:{weapon:i%8}})).key;
+ }));
+}finally{clearInterval(lobby)}
 const start=await owner.request('start',auth(owner));
 assert.equal(start.host,false);
 const keep=setInterval(()=>{for(const c of all)c.request('sync',auth(c)).catch(()=>{})},450);
@@ -39,7 +49,7 @@ all.forEach((c,i)=>{
   if(v.simTime<=seen[i])return;
   const t=performance.now();
   if(prev[i])times[i].push(t-prev[i]);
-  prev[i]=t;seen[i]=v.simTime;
+  prev[i]=t;seen[i]=v.simTime;c.stamp=v.stamp;
   for(const e of v.state.effects)c.fx=Math.max(c.fx||0,e.id);
  };
 });
@@ -49,13 +59,13 @@ function send(){
    const at=performance.now();
    const input={seq:k,fire:true,move:Math.sin(k/13+i),aim:Math.sin(k/20+i)*3,jet:k%37<14};
    if(k%45===1)Object.assign(input,{command:'use:grenade',commandId:k});
-   jobs.push(c.request('sync',{...auth(c),input,riftTag:tag,fx:c.fx||0}).then(v=>{
+   jobs.push(c.request('sync',{...auth(c),input,riftTag:tag,echo:c.stamp,idle:prev[i]?at-prev[i]:0,fx:c.fx||0}).then(v=>{
      if(v.simTime<=seen[i])return;
      assert.equal(v.host,false);assert.equal(v.state.players.length,n);
      assert.equal(v.state.players[0].id,'you');
      const t=performance.now();
      if(prev[i])times[i].push(t-prev[i]);
-     prev[i]=t;seen[i]=v.simTime;lag.push(t-at);
+     prev[i]=t;seen[i]=v.simTime;c.stamp=v.stamp;lag.push(t-at);
      if(v.state.players[0].shotSeq>0)shots++;
      for(const e of v.state.effects)c.fx=Math.max(c.fx||0,e.id);
    }).catch(e=>{if(!errors++)console.error(e)}));

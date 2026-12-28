@@ -22,7 +22,13 @@ const CloudMatch=(()=>{
  function open(code,receive){
    const ws=new WebSocket('wss://'+host()+'/v41/room/'+code);
    const c=link={ws,pending:new Map(),code};
-   ws.onopen=()=>{for(const p of c.pending.values())p.send()};
+   ws.onopen=()=>{
+     // After a reconnect, transmit only the most recent movement. Retire
+     // older tick promises when that snapshot arrives.
+     let latest;
+     for(const p of c.pending.values())if(p.tick)latest=p;else p.send();
+     latest?.send()
+   };
    ws.onmessage=e=>{
      const n=e.data.indexOf('\n'),rid=Number(e.data.slice(0,n)),p=c.pending.get(rid);
      if(!rid&&link===c){
@@ -49,13 +55,14 @@ const CloudMatch=(()=>{
    if(fresh&&link)dispose(link,error('Changed rooms.'));
    if(action==='leave'&&(!link||link.code!==code))return {ok:true};
    if(link&&link.code!==code)throw error('Room changed.',403);
+   if(link&&link.ws.readyState>=2)dispose(link,error('Reconnecting.'));
    const c=link||open(code,receive),ws=c.ws,rid=++id,tick=!!data.riftTag;
    if(tick&&(ws.bufferedAmount>24576||c.pending.size>=28))throw error('Busy',429);
    const body=JSON.stringify({...data,action,code,protocol:41,rid});
    try{
      const v=await new Promise((ok,no)=>{
        const finish=fn=>v=>{clearTimeout(timer);c.pending.delete(rid);fn(v)};
-       const timer=setTimeout(()=>dispose(c,error('V41 server timed out.')),tick?1800:8000);
+       const timer=setTimeout(()=>dispose(c,error('V41 server timed out.')),tick?(ws.readyState===0?4800:1800):8000);
        const p={tick,resolve:finish(ok),reject:finish(no),send(){
          try{ws.send(body)}catch{dispose(c,error('Network interrupted.'))}
        }};

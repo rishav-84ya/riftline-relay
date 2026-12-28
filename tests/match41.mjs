@@ -27,7 +27,7 @@ const r=m.world,[p,q]=r.players.values();
 assert.notEqual(p.team,q.team);
 const tick=ms=>{now+=ms;m.tick(now)};
 for(let i=0;i<78;i++)tick(100/3);
-const input=(s,k,i)=>send(s,'sync',{riftTag:k,input:{seq:k,...i}});
+const input=(s,k,i)=>send(s,'sync',{riftTag:k,echo:s.frames.at(-1)?.stamp,input:{seq:k,...i}});
 const start=r.now;
 assert.equal(input(b,2,{move:99,hp:99999,x:50000,fire:true,aim:0,commandId:1,command:'use:grenade'}),null);
 assert.equal(input(b,1,{move:-1}).status,429);
@@ -75,3 +75,17 @@ for(let index=0;index<SkyfallConfig.maps.length;index++){
  }
 }
 console.log('PASS',SkyfallConfig.maps.length*2,'authoritative solo and TDM maps with creator replaced by bot');
+
+// Withhold one player's echo. Inputs and peers must continue to progress.
+const v=phone(),w=phone();
+send(v,'create',{mode:'solo'});send(w,'join');send(v,'start');
+for(let i=1;i<=60;i++){
+ send(v,'sync',{riftTag:i,input:{seq:i,move:1}});
+ input(w,i,{});tick(33);
+}
+assert(v.frames.length<=12&&w.frames.length===60);
+const last=v.frames.length;
+input(v,61,{});tick(34);
+assert.equal(v.frames.length,last+1);
+assert.equal(v.frames.at(-1).simTime,now);
+console.log('PASS slow recipient bounded, unaffected peer, newest state on recovery');

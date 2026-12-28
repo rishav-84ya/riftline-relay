@@ -82,7 +82,7 @@ export class Match {
     if(seat.socket!==socket){
       if(socket.key||d.action!=='sync')return fail('Invalid session.',403);
       const old=seat.socket;
-      seat.socket=socket;socket.key=d.key;seat.pending=seat.stream=null;seat.lost=null;
+      seat.socket=socket;socket.key=d.key;seat.pending=seat.stream=null;seat.inFlight=[];seat.nextSend=0;seat.lost=null;
       old?.end(4001,'Seat resumed');
     }
     const p=seat.p;seat.last=now;
@@ -102,7 +102,7 @@ export class Match {
         if(r.players.size<(r.format==='auto'?2:this.limit))return fail('Waiting for players.');
         this.controls=Object.create(null);r.takeovers=[];this.prior=[];this.revision++;
         for(const s of this.seats.values()){
-          s.tag=s.fireEdge=s.reloadEdge=s.extendAt=0;s.pending=s.stream=null;s.stamps=[];
+          s.tag=s.fireEdge=s.reloadEdge=s.extendAt=0;s.pending=s.stream=null;s.stamps=[];s.inFlight=[];s.nextSend=s.lastSend=s.echo=0;
           s.p.ack=0;s.p.ackAt=0;
         }
         E.startRound(r,now);this.gap=0;this.periods=[];this.cursor=0;
@@ -128,9 +128,11 @@ export class Match {
     const edge=type=>{
       const k=type+'Edge',pulse=count(i[k])>seat[k];
       if(pulse)seat[k]=i[k];
-      return pulse||i[type]===true||!!(seat.pending&&old?.[type]);
+      return pulse||i[type]===true||!!(old?.at>r.now&&old[type]);
     };
-    if(seat.stamps.includes(d.echo)){
+    if(d.echo>seat.echo&&seat.stamps.includes(d.echo)){
+      seat.echo=d.echo;
+      while(seat.inFlight.length&&seat.inFlight[0]<=d.echo)seat.inFlight.shift();
       const delay=now-d.echo-bounded(d.idle,0,65);
       if(delay>=0&&delay<350)p.latency=Math.min(200,p.latency==null?delay:p.latency*.78+delay*.22);
     }
@@ -206,6 +208,18 @@ export class Match {
       // unsolicited output if the client stalls or loses connectivity.
       const d=seat.pending||(now-seat.last<350&&r.stage==='playing'&&seat.stream);
       if(!d||!seat.socket)continue;
+      // The WebSocket cannot discard data once sent. Bound frames in flight
+      // per recipient; continue processing inputs at the full tick rate.
+      // Keep a sparse probe for temporary stalls and never suppress the lobby.
+      if(r.stage==='playing'){
+        const large=r.players.size>=6;
+        const window=large?3:6;
+        if(now<seat.nextSend||(seat.inFlight.length>=window&&now-seat.lastSend<320))continue;
+        seat.lastSend=now;
+        seat.nextSend=now+(large?58:0);
+        seat.inFlight.push(now);
+        if(seat.inFlight.length>12)seat.inFlight.shift();
+      }
       seat.pending=null;
       seat.socket.reply(d.rid,this.view(seat,d,now),true);
     }
