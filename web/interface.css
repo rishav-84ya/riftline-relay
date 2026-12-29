@@ -212,3 +212,43 @@
 #arena42 #stage #overlay .sides>div button{flex:1;min-height:30px}
 #arena42 #stage #overlay #drills{grid-template-columns:1fr 1fr;grid-template-rows:auto}
 #arena42 #stage #overlay #drills button{flex:1;min-height:12cqh}
+/* Home */
+#arena42 #stage #lobby #home #missionHub{grid-template-columns:1fr 28%;grid-template-rows:14% 1fr 18%;padding:4cqh 4.5cqw;gap:3cqh 2cqw}
+#arena42 #stage #lobby #home #missionHub nav{background:none;border:none;box-shadow:none;gap:1cqw;padding:0}
+#arena42 #stage #lobby #home #missionHub nav #profileLink{flex:0 0 24cqw!important;background:#08132bdd!important;border-radius:6cqh!important;margin-right:auto!important;justify-content:start!important}
+#arena42 #stage #lobby #home #missionHub nav #portrait{border-radius:50%;background:#24324e}
+#arena42 #stage #lobby #home #missionHub nav button[data-page]:not(#profileLink),#arena42 #stage #lobby #home #missionHub nav #mute{background:#08152cda!important;border:1px solid #c4deff55!important;flex:0 0 16cqw!important;border-radius:6cqh!important}
+#arena42 #stage #lobby #home #missionHub nav #mute{flex-basis:6cqw!important;max-height:none!important}
+#arena42 #stage #lobby #home #missionHub #inventory44 i{width:4cqh;height:4cqh}
+#arena42 #stage #lobby #home #missionHub .destination{padding:0;display:block}
+#arena42 #stage #lobby #home #missionHub #logo44{display:flex;align-items:center;gap:.75cqw;font:900 3.2cqh Arial;color:white;letter-spacing:.06em;margin-bottom:3cqh}
+#logo44 img{width:6cqh;border-radius:1.1cqh}
+#logo44 span{color:#ffc55e;font-size:.82em}
+#arena42 #stage #lobby #home #missionHub #locationName{display:block;font-size:min(5.5cqw,9.4cqh)!important;margin:.8cqh 0 1.8cqh;line-height:1;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#arena42 #stage #lobby #home #missionHub #homeLocation{color:#95eafd!important;letter-spacing:.13em!important}
+#arena42 #stage #lobby #home #missionHub #mapShortcut{display:none!important}
+#arena42 #stage #lobby #home #missionHub #next44{position:absolute!important;right:4.5cqw!important;top:31cqh!important;border-radius:50%!important;background:#071631ac!important;color:white!important;width:11cqh!important;height:11cqh!important;border:1px solid #ffffff68!important;font:500 8cqh Arial!important}
+#arena42 #stage #lobby #home #missionHub .assignment{margin-bottom:1cqh}
+#arena42 #stage #lobby #home #missionHub .hubFoot #choose{background:#071631dd!important;border:1px solid #e1f0ff44!important}
+#arena42 #stage #lobby #home #missionHub .hubFoot #practice{background:#e7f8ffed!important}
+#arena42 #stage #lobby #home #missionHub .hubFoot button{border-radius:2cqh!important}
+#arena42 #stage #lobby #home #backdrop:after{background:linear-gradient(0deg,#050d1ff5,#07132b99 34%,transparent 77%),linear-gradient(90deg,#03102780,transparent 70%)}
+#weather44{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#weather44 i{position:absolute;top:-10%;width:1cqh;height:1cqh;border-radius:50%;background:#f1fdff;animation:float44 var(--d) linear var(--lag) infinite;opacity:.82}
+#weather44.leaf i{width:1.8cqh;height:2.8cqh;border-radius:85% 10%;background:#ffb4c0;box-shadow:inset .5cqh 0 #f57377}
+#weather44.lantern i{width:3.8cqh;height:5cqh;border-radius:42%;background:linear-gradient(90deg,#ff4832,#ffd278,#fe4621);border-block:.5cqh solid #522628;box-shadow:0 0 2cqh #ffac49bb;animation-name:rise44}
+#weather44.spark i{background:#ffd888;animation-name:rise44}
+#weather44.sand i{left:-8%!important;height:.45cqh;width:5cqh;background:linear-gradient(90deg,transparent,#ffdb80);animation-name:sand44}
+@keyframes float44{from{transform:translate(-6cqw,0) scale(var(--size))}to{transform:translate(10cqw,118cqh) rotate(500deg) scale(var(--size))}}
+@keyframes rise44{from{transform:translate(-6cqw,117cqh) scale(var(--size))}to{transform:translate(6cqw,-4cqh) scale(var(--size))}}
+@keyframes sand44{from{transform:translate(0,4cqh)}to{transform:translate(116cqw,-9cqh)}}
+#arena42 #stage #overlay #tabs44:not([hidden]),#pauseActions44{display:flex;gap:1cqw}
+#arena42 #stage #overlay #tabs44 button{font-size:var(--body);padding:1cqh 1.4cqw;min-height:9cqh}
+#arena42 #stage #lobby #overlay #drills{display:grid!important;grid-template-columns:1fr 1fr!important;grid-template-rows:repeat(5,minmax(0,1fr))!important;gap:1cqh!important}
+#arena42 #stage #lobby #overlay #drills button{font:bold min(1.7cqw,3cqh) Arial!important;min-height:8cqh!important;height:100%!important;padding:0 .4cqw!important}
+#arena42 #stage #lobby #overlay #career #switchPilot{position:relative!important;pointer-events:auto!important;z-index:2;background:#ffb34f!important;color:#071325!important;width:100%!important}
+#arena42 #stage #hud #paused>div{max-height:92cqh;padding:3cqh 2.5cqw;border-radius:3cqh;width:min(68cqw,560px);overflow:auto;background:#0a172efc}
+#arena42 #stage #hud #pauseActions44 button{flex:1;min-height:10cqh;min-width:0;font:bold var(--body) Arial}
+#arena42 #stage #hud #pauseActions44 #settings44{background:#183653;color:#c8edff}
+#arena42 #stage #hud #pauseActions44 #resume{background:#ffc363;color:#07162c}
+#arena42 #stage.inMatch44 #lobby #settings :is([data-pane=rules42],[data-pane=info42],#editSettings),#arena42 #stage.inMatch44.network44 #settings label:has(#fps),#arena42 #stage.inMatch44:not(.network44) #settings label:has(#cap42){display:none!important}

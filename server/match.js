@@ -52,10 +52,21 @@ export class Match {
       delete this.controls[socket.key];
     }
   }
+  expire(now){
+    for(const seat of this.seats.values()){
+      if(now-seat.last>8500 || (seat.lost!=null && now-seat.lost>5000) || now-this.created>7200000){
+        this.release(seat,now);
+        seat.socket?.end(4002,'Seat expired');
+      }
+    }
+  }
   // Network events only queue controls. No client can advance the clock.
   receive(socket,d,now){
     if(!d||typeof d!=='object'||!count(d.rid)||d.protocol!==41||d.code!==this.code)
       return fail('V41 room or protocol mismatch.',400);
+    // A lobby clock can run up to 500 ms after a reconnect deadline.
+    // Enforce the same deadlines before renewing a seat or checking capacity.
+    this.expire(now);
     let r=this.world;
     const fresh=d.action==='create'||d.action==='join';
     const settings=(fresh||d.action==='configure')?{...d,format:typeof d.format==='string'?d.format:'auto'}:null;
@@ -200,11 +211,7 @@ export class Match {
   }
   tick(now){
     const r=this.world;if(!r)return;
-    for(const seat of this.seats.values()){
-      if(now-seat.last>8500||seat.lost!=null&&now-seat.lost>5000||now-this.created>7200000){
-        this.release(seat,now);seat.socket?.end(4002,'Seat expired');
-      }
-    }
+    this.expire(now);
     if(!this.world||r.stage!=='playing')return;
     this.gap=now-r.now;
     if(this.periods.length<1800)this.periods.push(this.gap);

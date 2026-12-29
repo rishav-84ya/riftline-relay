@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node tests/relay.mjs && node tests/client.mjs && node tests/match41.mjs && node tests/arsenal42.mjs",
+    "test": "node tests/relay.mjs && node tests/client.mjs && node tests/match41.mjs && node tests/arsenal42.mjs && node tests/rooms44.mjs && node tests/rim44.mjs && node tests/late43.mjs && node tests/compat44.mjs",
     "bench": "node tests/bench41.mjs"
   }
 }

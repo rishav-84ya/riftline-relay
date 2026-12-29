@@ -260,6 +260,7 @@ const LocalMatch=(()=>{
 })();
 window.lanBack=()=>{
  if(editing)finishEdit(false);
+ else if(window.matchSettings44)closePage();
  else if(gameSession)pause(!paused);
  else if(page)closePage();
  else return false;

@@ -371,10 +371,10 @@ function acceptSnapshot(r,v,net,round,now,id){
      }
      r.diag.route=route
     }
-    if(end-r.lastOK>700){
+    if(end-r.lastOK>240){
       if(gameSession){
         if(r.lastRendered&&v.round===round)r.bridge={at:end,from:r.lastRendered.players};
-        toast('Reconnected')
+        if(end-r.lastOK>700)toast('Reconnected')
       }
     }
     arrive(r,v);if(id!==null)net.applied=id;
@@ -572,7 +572,7 @@ function onlineFrame(dt,now,input){
  // Only blend surviving remote players after a connection gap. The host
  // still decides collisions, hits and the outcome of each action.
  if(r.bridge){
-   const t=clip((now-r.bridge.at)/410,0,1);
+   const t=clip((now-r.bridge.at)/235,0,1);
    if(t>=1||s.winner||s.countdown)r.bridge=null;
    else for(let i=0;i<players.length;i++){
       const q=players[i];
@@ -762,7 +762,7 @@ window.RiftRate=(()=>{
     window.addEventListener('resize',()=>{if(readout&&!readout.hidden)place(readout)});
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
-  return {panel,frame,rate,getCap:()=>cap,setCap(n){
+  return {panel,frame,rate,clearPilot(){pilot=null},getCap:()=>cap,setCap(n){
     if(![-1,0,30,45,60,90,120].includes(n))return;
     cap=n;deadline=last=span=good=slow=0;samples.length=0;
     try{localStorage.setItem('rift.fps38',cap)}catch{}

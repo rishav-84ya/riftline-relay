@@ -1,0 +1,288 @@
+#stage{--warm:#ffbd54;--pale:#f7f5ed;--line:#a1b0b735;--base:#101920;--card:#1a2932;--ui:clamp(12px,3.3cqh,21px);font:500 var(--ui)/1.25 Arial,sans-serif}
+#stage :is(input,button,select){font-family:inherit}
+#stage #access:not([hidden]){position:absolute;inset:0;z-index:900;display:grid;grid-template-columns:1.18fr 1fr;align-items:center;gap:7cqw;padding:3cqh 7cqw;background:#09121b;isolation:isolate;overflow:auto;touch-action:pan-y}
+#access:before,#access:after,#backdrop,#backdrop:after{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none}
+#access:before{background:url(geo1.png) right top/202% 403%;filter:saturate(.8)}
+#access:after{background:linear-gradient(90deg,#08111d80,transparent 44%,#08111dca 58%,#08111dfc),linear-gradient(0deg,#05101edf,transparent 80%)}
+#access .intro{align-self:end;padding-bottom:7cqh;font:bold 3.1cqh Arial;letter-spacing:.14em}
+#access .intro b{display:block;color:var(--pale);font:italic 1000 min(8cqw,16cqh)/.86 Arial;letter-spacing:-.07em;margin:4cqh 0;text-shadow:0 4px 12px #06111f47}
+#access .intro p,#access .badgeMark{font-weight:800;color:var(--warm)}
+#access .badgeMark{border-left:5px solid;padding-left:1em}
+#authForm{display:grid;gap:1.7cqh;width:100%;max-width:560px;justify-self:center;padding:1cqh;touch-action:pan-y}
+#authForm label{font-weight:bold;font-size:5.2cqh}
+#authForm :is(input,select,button){height:10.4cqh;min-height:30px;width:100%;border-radius:7px;font:600 var(--ui) Arial;background:#192b37ed;color:white;border:1px solid #ffffff42;padding:0 1em;touch-action:manipulation}
+#authForm input{user-select:text;-webkit-user-select:text}
+#authForm input::placeholder{color:#b8c5d1}
+#authForm small{color:#c3d0d9;line-height:1.35;font:500 clamp(10px,2.85cqh,17px)/1.3 Arial}
+#authError{font-size:.9em;color:#ffad96}#authError:empty{display:none}
+.loginActions{display:grid;grid-template-columns:1.6fr 1fr;gap:1em}
+#authForm #authGo{color:#181a20;background:var(--warm);border:0;font-weight:bold}
+#diskError{position:absolute;top:0;left:25%;z-index:2000;padding:.6em;background:#922}
+#stage #lobby,#stage #lobby #home{background:#0a151f!important;isolation:isolate;padding:0!important;display:block;margin:0!important;border:0!important}
+#stage #lobby #home:not([hidden]){display:block!important}
+#stage #lobby #home[hidden],#stage [hidden]{display:none!important}
+#stage #lobby #home:before,#stage #lobby #home:after,#stage #lobby:after,#stage #lobby:before{display:none!important}
+#stage #backdrop{background-size:201% 402%;background-repeat:no-repeat;animation:drift 24s ease-in-out alternate infinite;z-index:0}
+#backdrop:after{background:linear-gradient(0deg,#07111cf5 0%,transparent 44%,#05101e21 65%,#08111fd9),linear-gradient(90deg,#040c16bf,transparent 70%);z-index:1}
+@keyframes drift{from{transform:scale(1.01)}to{transform:scale(1.065)}}
+#stage #lobby #missionHub{position:absolute;inset:0;display:grid;grid-template-columns:1fr 31%;grid-template-rows:15% 1fr 19%;padding:4cqh 4cqw;gap:3cqh;align-items:center;color:var(--pale);z-index:2}
+#stage #lobby #missionHub nav,.hubFoot{grid-column:1/-1;display:flex;align-items:stretch;gap:1.2cqw;height:100%;min-width:0}
+#stage #lobby #home #missionHub button{all:unset!important;box-sizing:border-box!important;display:flex!important;justify-content:center!important;align-items:center!important;gap:.7em!important;border-radius:1.6cqh!important;background:#0a1724db!important;border:1px solid #ffffff36!important;color:#fff!important;padding:0 1.8cqw!important;font:700 var(--ui) Arial!important;min-width:0!important;touch-action:manipulation!important;cursor:pointer!important}
+#stage #lobby #home #missionHub button[hidden]{display:none!important}
+#stage #missionHub button:before,#stage #missionHub button:after{content:none!important}
+#stage #lobby #home #missionHub button:active,#stage #overlay button:active{filter:brightness(1.28)!important;transform:translateY(1px)!important}
+#stage #lobby #home #missionHub #profileLink{margin-right:auto!important;padding-left:1cqw!important}
+#stage #profileLink #portrait{width:10cqh;height:10cqh;object-fit:contain;border-radius:1cqh;background:#344555}
+#stage #missionHub :is(small,#record,#choice,#callsign){position:static!important;display:block!important;font:700 clamp(10px,2.9cqh,18px) Arial!important;text-align:left!important;color:var(--warm)!important;white-space:nowrap;letter-spacing:.04em;max-width:21cqw;overflow:hidden;text-overflow:ellipsis}
+#stage #missionHub :is(#choice,#callsign){font-size:3.8cqh!important;color:#fff!important;letter-spacing:0}
+#stage #missionHub .destination{min-width:0;align-self:center}
+#stage #missionHub #homeLocation{font-size:3.2cqh!important;max-width:none;text-transform:uppercase;letter-spacing:.14em}
+#stage #missionHub #locationName{display:block;font:900 min(6.3cqw,12cqh)/1.1 Arial;letter-spacing:-.06em;margin:1.5cqh 0 3cqh;text-shadow:0 4px 12px #09132255}
+#stage #lobby #home #missionHub #mapShortcut{height:10.3cqh!important;background:#f5f4f0!important;color:#15202a!important}
+.assignment{align-self:end;background:#0d1925e8;border-left:3px solid var(--warm);padding:3.6cqh 2cqw;border-radius:1cqh;backdrop-filter:blur(6px)}
+.assignment b{display:block;margin:1.5cqh 0;font-size:4.1cqh}.assignment span{font:600 .92em Arial;color:#d4dfe6}
+.track{background:#ffffff2b;height:1.2cqh;border-radius:4px;overflow:hidden;margin:2cqh 0}.track div,#xpFill{height:100%;background:var(--warm)}
+#stage #lobby #home #missionHub #choose{padding:1.4cqh 1.7cqw 1.4cqh .8cqw!important;margin-right:auto!important}
+#stage #missionHub #currentMap{display:block!important;position:static!important;inset:auto!important;height:100%!important;width:13cqw!important;opacity:1!important;object-fit:cover;border-radius:5px}
+#stage #missionHub #choose span{position:static;display:block;transform:none;background:none}
+#stage #lobby #home #missionHub .hubFoot :is(#practice,#playOnline){width:23cqw!important;font-size:4.4cqh!important}
+#stage #lobby #home #missionHub #practice{background:var(--warm)!important;color:#131921!important}
+#stage #lobby #home #missionHub #practice i{color:inherit!important}
+#stage #lobby #home #missionHub #playOnline i{color:var(--warm)!important}
+#stage #missionHub #error:empty{display:none}
+#stage #lobby #overlay{background:radial-gradient(ellipse at top right,#213645,#0e1822 62%)!important;padding:3.2cqh 4cqw 4cqh!important;gap:2.6cqh!important;display:flex;backdrop-filter:none!important;flex-direction:column}
+#stage #overlay header{height:12cqh!important;display:flex;align-items:center;justify-content:space-between;padding:0 0 2cqh;border-bottom:1px solid var(--line)}
+#stage #overlay h2{font:800 5.3cqh/1 Arial!important;letter-spacing:-.03em!important;text-transform:none!important;color:var(--pale)!important}
+#stage #overlay h2:before{content:none!important}
+#stage #overlay :is(h3,label,small){font-family:Arial!important;color:#d4dfe6!important}
+#stage #overlay h3{font-weight:bold!important;font-size:4cqh!important}
+#stage #lobby #overlay :is(button:not(.swatch),select,input:not([type=checkbox])){font-family:Arial!important;border:1px solid var(--line)!important;color:#edf3f5!important;background-color:#1b2a36!important;background-image:none!important;border-radius:1.6cqh!important;clip-path:none!important;box-shadow:none!important;text-shadow:none!important;letter-spacing:0!important}
+#stage #lobby #overlay :is(button.active,button.yellow,#createRoom,#goBot,#joinRoom,#regions .selected,.done),#stage #paused #resume{background:var(--warm)!important;color:#141b20!important;border-color:transparent!important;font-weight:bold!important}
+#stage #overlay :is(input,select){accent-color:var(--warm)}
+#stage #lobby #overlay :is(button.active,.yellow,.done) i{color:inherit!important}
+#stage #lobby #overlay #fields:not([hidden]){display:grid!important;grid-template-columns:20% minmax(0,1fr);gap:2cqw;overflow:hidden;min-height:0}
+#regions,#worldGrid{overflow-y:auto;touch-action:pan-y;min-height:0;align-content:start;display:grid;gap:1.65cqh;scrollbar-width:thin}
+#stage #overlay #regions button{text-align:left;justify-content:flex-start;font:700 3.3cqh Arial;padding:0 1.3cqw;min-height:9.45cqh}
+#worldGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:2cqh 1.2cqw}
+#stage #lobby #overlay #worldGrid button{overflow:hidden;position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;text-align:left;height:36cqh;padding:2.6cqh 1.6cqw;gap:.7cqh;isolation:isolate;touch-action:pan-y}
+#stage #worldGrid canvas,#stage #worldGrid button:before{content:'';position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+#stage #worldGrid button:before{z-index:-1;background:linear-gradient(0deg,#030b13f7,transparent 100%)}
+#stage #worldGrid strong{font:800 4.7cqh Arial}
+#stage #worldGrid span{font:500 2.85cqh/1.15 Arial;white-space:normal}
+#stage #worldGrid small{color:var(--warm)!important;font-weight:700;font-size:3cqh}
+#stage #lobby #overlay #worldGrid button.chosen{border:2px solid var(--warm)!important}
+#stage #lobby #overlay #career:not([hidden]){display:grid!important;grid-template-columns:29% minmax(0,1fr)!important;gap:3cqw;min-height:0;overflow:hidden}
+#stage #career :is(.dossier,.records){position:static!important;display:flex!important;height:auto!important;width:100%!important;max-height:100%!important;min-height:0!important;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:1.6cqh;overflow:auto!important;touch-action:pan-y;padding:2cqh;background:#ffffff06;border-radius:1.5cqh}
+#stage #career .dossier>*{position:static!important;transform:none!important;flex:none;max-width:100%;overflow:hidden;text-overflow:ellipsis;text-align:center}
+#stage #career #careerArt{height:28cqh!important;width:100%!important;object-fit:contain}
+#stage #career #grade,#stage #career #careerName{font:700 4.3cqh Arial}
+#stage #career :is(#userLabel,#gradeXP){font:600 2.8cqh Arial}
+#stage #career .xp{height:1.4cqh;background:#ffffff2e;width:100%}
+#stage #career #switchPilot{min-height:9cqh;font-weight:bold}
+#stage #career .records>*{flex:none}
+#stage #career #numbers{display:grid;grid-template-columns:repeat(4,1fr);gap:1cqh}
+#stage #career #numbers div{background:#233645;padding:1.5cqh;border-radius:1cqh}
+#numbers strong,#numbers small{display:block}
+#stage #career #medals{display:grid;grid-template-columns:1fr 1fr;gap:1.4cqh;overflow:visible}
+#stage #career #medals>div{display:flex;gap:1cqw;padding:1.8cqh;background:#ffffff08;align-items:center}
+#stage #career #medals :is(small,em){display:block;font:500 2.8cqh Arial}
+#stage #career #medals i{color:var(--warm)}
+#stage #career #tourStats{padding:2cqh;background:#ffc55e17;color:#ffcb73;font-weight:bold}
+#stage #settings .prefs{display:flex;flex-direction:column;gap:1cqh;overflow:visible}
+#stage #settings .prefs label{display:flex;justify-content:space-between;align-items:center;gap:.7em;min-height:10cqh;background:#ffffff08;padding:.4em .65em;border-radius:.5em;font:600 var(--ui) Arial}
+#stage #settings .prefs h3{color:var(--warm)!important;padding:.5em 0}
+#stage #settings .prefs select{max-width:53%;height:8.5cqh;font:600 .93em Arial}
+#stage #settings .prefs input[type=checkbox]{min-height:5cqh;min-width:5cqh}
+#stage #overlay #settings{grid-template-columns:54% 1fr;gap:2cqw;touch-action:pan-y}
+#stage #paused{background:#08111ceb!important}
+#stage #hud :is(#scoreboard,#radar,#pause){background:#0c1926cd!important;border:1px solid #ffffff33!important;border-radius:1.6cqh!important}
+#stage #hud .thumb{box-shadow:inset 0 0 0 1px #fffb;background:#dae6ea85}
+#stage #hud .shooting .thumb{background:#ffad55ba}
+#stage #lobby #overlay>section:not([hidden]){animation:tourEnter .2s ease-out}
+@keyframes tourEnter{from{transform:translateY(1.6cqh);opacity:.2}to{transform:translateY(0);opacity:1}}
+body.noMotion #stage *{animation:none!important;transition:none!important}
+#stage #lobby #home #missionHub #mute{width:10cqh!important;padding:0!important}
+#stage #lobby #home #missionHub #mute svg{width:5.8cqh!important;height:5.8cqh!important}
+#stage #drills button{font:700 3.45cqh Arial!important;white-space:normal}
+#stage #drills{gap:1.3cqh;min-height:0;overflow:auto;touch-action:pan-y}
+#stage #worldGrid span{text-transform:none;letter-spacing:normal}
+#stage #regions button{font-size:min(1.73cqw,3.3cqh)!important;text-transform:none}
+#stage #lootName{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.08;width:94%;font-size:clamp(8px,2.1cqh,13px)}
+#stage #pickup{overflow:hidden}
+#stage #lobby #overlay #worldGrid button:focus-visible{outline:2px solid white}
+#stage #lobby #overlay .help,#stage #worldGrid,#stage #worldGrid button,#stage #regions button,#stage .records,#stage .records *,#stage #settings label{touch-action:pan-y!important}
+#stage #overlay #switchField{width:auto;padding:1.4cqh 1.5cqw;margin-left:auto;margin-right:1em;font:bold 3cqh Arial}
+#stage #lobby #overlay #worldGrid button{padding:0!important;display:grid!important;grid-template-columns:1fr auto;grid-template-rows:1fr auto;gap:0!important;background:#101c28!important}
+#stage #lobby #overlay #worldGrid button:before,#stage #lobby #overlay #worldGrid button:after,#stage #lobby #overlay #worldGrid span{display:none!important}
+#stage #lobby #overlay #worldGrid canvas{grid-area:1/1/2/3;position:relative!important;display:block;object-fit:fill;z-index:0;height:27cqh!important;width:100%!important}
+#stage #lobby #overlay #worldGrid strong{grid-area:2/1/3/2;font:700 3.35cqh Arial;text-transform:none;padding:1.65cqh 1.2cqw}
+#stage #lobby #overlay #worldGrid small{grid-area:2/2/3/3;padding:1.65cqh 1.2cqw;font:700 2.65cqh Arial;text-transform:none}
+
+/* World Tour 24: a single compact top row, clear firing lane. */
+#stage #hud #strip:not(.placed){width:43cqw;left:50%;height:clamp(34px,9cqh,60px);top:var(--t);padding:.55cqh .55cqw;gap:.65cqw;display:flex}
+#stage #hud #strip #vitals{width:36%;min-width:0;flex:0 1 36%;gap:.5cqh}
+#stage #hud #strip #vitals>div{min-width:0;gap:.45cqw}
+#stage #hud #vitals i{width:2.45cqh}
+#stage #hud #scoreboard{display:flex;flex:1 1 60%;width:auto;min-width:0;justify-content:space-between;align-items:center;flex-direction:row;gap:.42cqw;pointer-events:auto;touch-action:manipulation;padding:0 .35cqw;font:700 min(2.05cqw,3.2cqh) Arial;font-variant-numeric:tabular-nums;color:white}
+#stage #hud #scoreboard>span{display:grid;gap:0;justify-items:center}
+#stage #hud #scoreboard small{font:700 min(1.25cqw,2cqh) Arial;white-space:nowrap;color:#edc374}
+#stage #hud #scoreboard>b{display:grid;place-items:center;white-space:pre;min-width:31%;height:86%;border-radius:.9cqh;font-size:.92em}
+#stage #leftScore{background:#863848}
+#stage #rightScore{background:#225991}
+#stage #hud #scoreboard .mySide{box-shadow:inset 0 -2px #ffc766}
+#stage #hud #switch:not(.placed){left:12.8cqw;top:var(--t);width:14cqw;height:clamp(34px,9cqh,60px);border:1px solid #ffffff26;background:#0a1823ce;padding:0 .45cqw;gap:.2cqw;overflow:hidden}
+#stage #hud #switch canvas{min-width:0;max-width:68%}
+#stage #hud #switch #gunCount{font:700 min(1.55cqw,2.5cqh) Arial}
+#stage #hud #scope:not(.placed),#stage #hud #pause:not(.placed){width:min(8.3cqw,10cqh);height:min(8.3cqw,10cqh);top:var(--t)}
+#stage #hud #radar:not(.big):not(.placed){width:13cqw;right:13cqw;top:var(--t);height:clamp(34px,9cqh,60px)}
+#stage #hud #radar:not(.big) canvas{height:100%;width:100%}
+#stage #hud #autoReload:not(.placed){right:var(--s);top:max(calc(var(--t) + 11cqh),calc(var(--t) + 38px));width:8.6cqh;height:8.6cqh}
+#stage #hud #pickup:not(.placed){translate:none;top:calc(var(--t) + 22cqh);bottom:auto;right:var(--s);width:13cqh;height:13cqh}
+#stage #hud #reload:not(.placed){bottom:calc(var(--b) + var(--d) + 2cqh);width:10cqh;height:10cqh}
+#stage #hud #powers,#stage #hud #ringClock,#stage #hud #netStatus,#stage #hud #gearStatus,#stage #hud #reviveCount,#stage #hud #danger,#stage #hud #perf{position:absolute;left:var(--s);right:auto;top:calc(var(--t) + 12cqh);bottom:auto;translate:none;transform:none;font:700 min(1.55cqw,2.6cqh) Arial;white-space:nowrap;max-width:25cqw;overflow:hidden;text-overflow:ellipsis;background:#061524b0;color:#feefc1;padding:.65cqh .7cqw;pointer-events:none;border-radius:1cqh}
+#stage #hud #ringClock{top:calc(var(--t) + 17cqh)}
+#stage #hud #netStatus{top:calc(var(--t) + 22cqh)}
+#stage #hud #perf{top:calc(var(--t) + 27cqh)}
+#stage #hud #danger{top:calc(var(--t) + 32cqh);color:#ffd679}
+#stage #hud #gearStatus{top:calc(var(--t) + 37cqh)}
+#stage #hud #gearStatus:empty{display:none}
+#stage #hud #reviveCount{left:50%;translate:-50% 0;top:calc(var(--t) + 22cqh);font-size:3cqh}
+#stage #hud #matchPreset:not([hidden]){position:absolute!important;left:50%!important;top:max(calc(var(--t) + 10.4cqh),calc(var(--t) + 37px))!important;transform:translateX(-50%)!important;translate:none;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:.55cqw;width:48cqw!important;z-index:8;pointer-events:auto}
+#stage #hud #matchPreset button{width:100%;padding:.5cqh .4cqw;min-width:0;min-height:0;height:8.5cqh;overflow:hidden;text-overflow:ellipsis;white-space:normal;line-height:1.08;font:700 min(1.52cqw,2.46cqh) Arial;background:#081827df;border:1px solid #ffc66699;color:#fff2cf;text-transform:none}
+#stage #hud #standings:not([hidden]){position:absolute;z-index:19;top:16%;left:50%;translate:-50% 0;width:min(66cqw,113cqh);max-height:68cqh;display:flex;flex-direction:column;border-radius:2cqh;border:1px solid #7c99af66;box-shadow:0 2cqh 6cqh #030e1f73;background:#091827f5;padding:2cqh 1.5cqw;color:#f2f6fa;pointer-events:auto;font:600 3.15cqh Arial;font-variant-numeric:tabular-nums}
+#stage #standings header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:.6cqh;min-height:9cqh}
+#stage #scoreTitle{font-size:4.3cqh;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+#stage #scoreCaption{font-size:2.6cqh;color:#ffce7a;white-space:pre-wrap}
+#stage #hideRanks{grid-area:1/2/3/3;width:8.5cqh;height:8.5cqh;font-size:5cqh;border-radius:1.5cqh;background:#22364b}
+#stage #standings .resultRow{display:grid;grid-template-columns:8% 50% 12% 12% 18%;align-items:center;padding:1.3cqh .7cqw;text-align:center;border-top:1px solid #fff1}
+#stage #standings .resultRow span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#stage #standings .resultRow span:nth-child(2){text-align:left}
+#stage #standings .headings{font-size:2.4cqh;color:#99b2c9;margin-top:1.3cqh}
+#stage #standings .mine{color:#77f5d3;background:#184343}
+#stage #standings #rows{overflow-y:auto;min-height:0}
+#stage #standings #rows,#stage #standings #rows *{touch-action:pan-y!important}
+#stage #hud.hide-scoreboard #scoreboard{display:none!important}
+#stage #hud.hide-scoreboard #strip #vitals{flex:1}
+#stage #lobby #overlay #worldGrid button span{display:block!important;grid-area:1/1/2/3;align-self:start;justify-self:start;position:relative;z-index:1;padding:.85cqh .9cqw;margin:1cqh;font:700 2.4cqh Arial;background:#0c1c2ce0;color:white;border-radius:1cqh}
+#stage #lobby #overlay #worldGrid strong{font-size:min(2.2cqw,3.35cqh);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#stage #lobby #overlay #worldGrid small{font-size:min(1.62cqw,2.65cqh)}
+
+
+#stage #lobby #overlay #guns:not([hidden]){display:grid;grid-template-columns:1fr;grid-template-rows:10cqh 8cqh 9cqh minmax(0,1fr) 10cqh;gap:1.25cqh;overflow:hidden}
+#stage #lobby #overlay #guns>*{margin:0;min-height:0;min-width:0;max-width:none;width:100%;padding:0;grid-column:1;position:relative;inset:auto}
+#stage #guns .tabs,#stage #familyNav,#stage #presetBar,#stage #guns footer{display:flex;align-items:stretch;gap:1cqw}
+#stage #lobby #overlay #guns button{font:700 min(2cqw,3.2cqh) Arial;height:auto;min-height:0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;padding:.45cqh .7cqw;letter-spacing:0;text-transform:none}
+#stage #guns .tabs span{margin-left:1cqw;color:#ffda8f}
+#stage #lobby #overlay #guns #presetBar button{font-size:min(1.6cqw,2.8cqh)}
+#stage #lobby #overlay #guns #familyNav button{flex:0 0 14%;font-size:4.8cqh}
+#stage #familyNav select{flex:1;border:1px solid #476275;border-radius:1.3cqh;background:#122737;color:white;text-align:center;font:bold 3.5cqh Arial;min-width:0;padding:0;height:auto}
+#stage #lobby #overlay #guns #weapons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:100%;gap:1.15cqw;overflow:visible;height:auto}
+#stage #lobby #overlay #guns #weapons button{display:grid;grid-template-rows:14% 42% 16% 28%;justify-items:center;align-items:center;gap:0;white-space:normal;background:radial-gradient(ellipse at 50% 20%,#243a4d,#0a1625);border:1px solid #4b6576;border-top:3px solid var(--hue);height:100%;padding:1.2cqh .8cqw;color:white}
+#stage #lobby #overlay #guns #weapons button.active{border-color:var(--hue);box-shadow:inset 0 0 0 1px var(--hue)}
+#stage #lobby #overlay #guns #weapons button:after{display:none}
+#stage #guns #weapons b{font-size:2.6cqh;letter-spacing:.13em;color:var(--hue)}
+#stage #guns #weapons strong{font:700 min(2.3cqw,4cqh) Arial}
+#stage #guns #weapons span{font:500 min(1.7cqw,2.8cqh)/1.2 Arial;color:#c1d4e2;text-align:center}
+#stage #guns #weapons canvas{width:100%;max-width:100%;height:100%;object-fit:contain;filter:none}
+#stage #guns footer{align-items:center}
+#stage #guns #gunstats{max-width:none;font:600 min(1.84cqw,3.15cqh) Arial;text-align:left;flex:1;color:#dfe9f2}
+#stage #lobby #overlay #guns footer .done{flex:0 0 21%;height:100%;color:#111e26}
+
+#stage #lobby #overlay #guns #weapons button{border-top:3px solid var(--hue)!important;background:linear-gradient(145deg,#192f42,#0b1825)!important;color:white!important}
+#stage #lobby #overlay #guns #weapons button.active{border-color:var(--hue)!important;box-shadow:inset 0 0 0 1px var(--hue)!important}
+#stage #lobby #overlay #guns .tabs button.active span{color:#372313}
+#stage #lobby #overlay #guns #weapons button.active b:before{content:'✓  '}
+
+#stage #hud #hitflash{pointer-events:none;box-shadow:inset 0 0 7cqh #ff17199e;background:radial-gradient(ellipse at center,transparent 51%,#c306132d 70%,#ee0715c4 100%);z-index:1}
+#stage #hud #fragPopup{position:absolute;left:50%;top:calc(var(--t) + max(22cqh,63px));transform:translateX(-50%);width:max-content;max-width:43cqw;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:1cqh 1.28cqw;font:800 min(2cqw,3.35cqh) Arial;color:#fff0ed;background:#a6162bea;border:1px solid #ff7179;border-radius:1.3cqh;pointer-events:none;z-index:10;animation:fragShow .5s ease-out both}
+#stage #hud #fragPopup.win{background:#04663ceb;color:#e4ffeb;border-color:#43ffa0}
+@keyframes fragShow{0%{opacity:.55;translate:0 1cqh}16%,76%{opacity:1;translate:0}100%{opacity:0;translate:0 -1.5cqh}}
+#stage #hud #reviveCount{top:calc(var(--t) + max(31cqh,95px));left:50%;text-align:center;max-width:40cqw;letter-spacing:.07em;z-index:9;padding:1.1cqh 1.65cqw;color:#fff;background:#09172aed;font:800 3cqh Arial}
+#stage #hud #reviveCount:after{content:'';display:block;width:var(--remaining);height:.5cqh;background:#70c7ff;margin-top:.7cqh;transition:width .1s linear}
+#stage #hud #gear:not([hidden]){grid-template-columns:repeat(5,minmax(0,1fr));width:65cqw;max-height:49cqh;left:50%;right:auto;transform:translateX(-50%);translate:none;bottom:20cqh}
+#stage #hud #gear button{min-width:0;width:100%;height:15cqh;min-height:0;padding:.4cqh;font:700 min(1.45cqw,2.55cqh) Arial;white-space:normal}
+#stage #gear [data-kind=spark]{color:#43e7ff}
+#stage #gear [data-kind=nova]{color:#ff4baf}
+#stage #gear [data-kind=echo]{color:#c19aff}
+#stage #hud #scoreboard>b{font-size:min(1.65cqw,2.8cqh)}
+#stage #hud #killfeed,#stage #brief{display:none!important}
+#stage #hud #scoreboard small{font-size:min(1.1cqw,1.85cqh)}
+#stage #hud #scoreboard>span{flex-shrink:0}
+#stage #hud #strip:not(.placed){width:43.8cqw}
+#stage #lobby #overlay #guns #weapons button:only-child{grid-column:2/span 2}
+#stage #startDrill #lengthBar{display:flex;align-items:flex-end;gap:.45cqw;flex:none;font:700 min(1.42cqw,2.6cqh) Arial}
+#stage #lengthBar label{display:grid;gap:.4cqh;min-width:0;flex:1}
+#stage #lengthBar label[hidden],#stage #roomOptions label[hidden]{display:none!important}
+#stage #lengthBar input,#stage #lengthBar select{width:100%;min-width:0;min-height:0;height:6.3cqh;margin:0;padding:0 .22cqw;font:700 min(1.42cqw,2.47cqh) Arial;accent-color:#35dbc8}
+#stage #lengthBar label:last-of-type{flex:.65;text-align:center}
+#stage #lanTarget{width:6em}
+
+
+#stage #paused #extend button{white-space:nowrap;padding:.4em .3em;font:700 min(1.75cqw,3cqh) Arial}
+#stage #hud #fragPopup{max-width:44cqw;font-size:min(1.65cqw,3cqh)}
+#stage #hud #reviveCount[hidden],#stage #hud #fragPopup[hidden]{display:none!important}
+
+#stage #hud #matchStats{padding:1cqh .5cqw;line-height:1.35;text-align:center;color:#8ef6db;background:#183043;border-radius:1cqh;font:700 min(1.42cqw,2.55cqh) Arial;white-space:pre;flex:none}
+#stage #hud #matchStats[hidden]{display:none!important}
+
+/* v31: smaller, see-through score and time bar */
+#stage #hud #strip:not(.placed){width:34cqw;height:clamp(28px,7cqh,46px);opacity:.82}
+#stage #hud #scoreboard{font-size:min(1.7cqw,2.8cqh);background:#0c192688!important}
+#stage #hud #scoreboard small{font-size:min(1cqw,1.7cqh)}
+#stage #hud #scoreboard>b{font-size:min(1.4cqw,2.4cqh)}
+#stage #hud #clock{font-size:1.15em}
+
+/* v36: light, GPU-friendly motion for menus; the battle HUD controls stay still */
+@keyframes rlFade{from{opacity:0}to{opacity:1}}
+@keyframes rlRise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+#friendMenu{animation:rlFade .18s ease-out}
+#friendMenu[hidden]{display:none!important}
+#friendMenu .friendPick{animation:rlRise .26s ease-out both}
+#friendMenu .friendPick:nth-child(2){animation-delay:.05s}
+#friendMenu .friendPick:nth-child(3){animation-delay:.1s}
+#stage #paused:not([hidden])>*{animation:rlRise .2s ease-out}
+#stage #lobby button,#friendMenu button,#stage #paused button{transition:scale .1s ease-out,filter .15s}
+#stage #lobby button:active,#friendMenu button:active,#stage #paused button:active{scale:.96;filter:brightness(1.15)}
+body.noMotion #friendMenu,body.noMotion #friendMenu *{animation:none!important;transition:none!important}
+
+/* One flow prevents loadout, elimination, respawn and bot notices from
+   covering each other on narrow landscape and rotated portrait screens. */
+#stage #hud #combatStack {
+ position:absolute;top:calc(var(--t) + max(12cqh,42px));left:50%;
+ width:min(56cqw,510px);transform:translateX(-50%);display:flex;flex-direction:column;
+ align-items:center;gap:max(1.7cqh,7px);pointer-events:none;z-index:10
+}
+#stage #hud #combatStack > *:not([hidden]){
+ position:relative!important;inset:auto!important;transform:none;translate:none!important;
+ margin:0;box-sizing:border-box;max-width:100%;flex:none
+}
+#stage #hud #combatStack > [hidden]{display:none!important}
+#stage #hud #combatStack #matchPreset:not([hidden]){
+ transform:none!important;width:100%!important;grid-template-columns:repeat(3,minmax(0,1fr));
+ pointer-events:auto
+}
+#stage #hud #combatStack #matchPreset button{
+ height:clamp(32px,9cqh,46px);font:700 clamp(10px,2.65cqh,15px)/1.15 system-ui;
+ padding:1px 3px;white-space:normal;overflow:hidden
+}
+#stage #hud #combatStack #reviveCount{
+ font:800 clamp(11px,2.9cqh,16px) system-ui;padding:4px 11px 3px;
+ border-radius:6px;color:#dce9fc;white-space:nowrap;background:#081120e8
+}
+#stage #hud #combatStack #fragPopup{
+ display:flex;align-items:center;gap:8px;width:max-content;max-width:100%;
+ background:linear-gradient(to bottom,#560f21fa,#861731e6 60%,#92102c54 100%);
+ color:#fff3f4;border:0;border-top:2px solid #ff6c79;
+ font:800 clamp(12px,3.1cqh,18px)/1.1 system-ui;text-shadow:0 1px 3px #04070a;
+ padding:5px 13px 8px;border-radius:7px;animation:none;pointer-events:none
+}
+#stage #hud #combatStack #fragPopup.win{
+ background:linear-gradient(to bottom,#063926fa,#066742e6 60%,#0667424d);
+ border-color:#4df794;color:#edfff3
+}
+#stage #hud #combatStack #fragPopup b{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#stage #hud #combatStack #fragPopup span{font-size:1.15em;animation:signalBlink .45s ease-out 1}
+@keyframes signalBlink{0%,100%{opacity:1}50%{opacity:.32}}
+#stage #hud #combatStack #takeover{font-size:clamp(10px,2.6cqh,15px)!important;max-width:100%}
+#stage #hud.editing #combatStack,#stage #hud:has(#paused:not([hidden])) #combatStack,
+#stage #hud:has(#standings:not([hidden])) #combatStack{display:none!important}

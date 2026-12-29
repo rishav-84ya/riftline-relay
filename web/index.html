@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Rift Rush: Skybound</title>
+<meta name="theme-color" content="#050a12"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="preload" as="image" href="./patrol.webp"><link rel="stylesheet" href="./arena.css?v=290"><link rel="stylesheet" href="tour.css?v=290">
+<link rel="stylesheet" href="interface.css"></head><body id="arena42">
+<div id="stage">
+<canvas id="game" aria-label="Rift Rush: Skybound battlefield"></canvas>
+<aside id="access">
+ <div class="intro"><div class="badgeMark">RR / 44</div><b>RIFT RUSH<br>SKYBOUND</b><p>WORLD TOUR &nbsp; / &nbsp; 16 ARENAS</p></div>
+ <form id="authForm" autocomplete="off">
+  <label for="accountList">Local pilot</label><select id="accountList"></select>
+  <input id="pilotName" placeholder="Pilot name" aria-label="New pilot name" maxlength="18">
+  <input id="pin" type="password" inputmode="numeric" placeholder="PIN · 6–12 digits" aria-label="PIN" maxlength="12">
+  <input id="pinAgain" type="password" inputmode="numeric" placeholder="Repeat PIN" aria-label="Repeat PIN" maxlength="12">
+  <div id="authError" role="alert"></div>
+  <div class="loginActions"><button id="authGo" type="submit">Sign in</button><button type="button" id="guest">Guest</button></div>
+  <small>Saved on this phone only. No PIN recovery. Guest progress is shared. Clearing app data deletes saves.</small>
+ </form>
+</aside>
+<div id="diskError" hidden role="alert">Save failed. Check available storage.</div>
+<main id="lobby" hidden>
+ <div id="home">
+  <div id="backdrop"></div><div id="weather44" aria-hidden="true"></div>
+  <div id="missionHub">
+   <nav><button data-page="career" id="profileLink" aria-label="Profile and achievements"><canvas id="portrait" width="124" height="124"></canvas><span><strong id="callsign">Pilot</strong><small id="record"></small></span></button>
+   <button data-page="kit" id="inventory44"><i data-icon="case"></i>Inventory</button><button data-page="settings">Settings</button>
+   <button id="mute" data-icon="audio" aria-label="Sound"></button><button hidden id="fullscreen" data-icon="full"></button></nav>
+   <div class="destination"><div id="logo44"><img src="icon-192.png" alt="">RIFT RUSH <span>SKYBOUND</span></div><small id="homeLocation"></small><strong id="locationName"></strong>
+   <button data-page="fields" id="mapShortcut">Choose map</button><button id="next44" aria-label="Next wallpaper">›</button></div>
+   <div class="assignment"><small>ACTIVE OBJECTIVE</small><b id="missionName"></b><div class="track"><div id="missionBar"></div></div><span id="missionCount"></span></div>
+   <div class="hubFoot">
+    <button id="choose" data-page="fields"><canvas id="currentMap" width="296" height="156"></canvas><span><small>YOUR MAP</small><strong id="choice"></strong></span></button>
+    <button id="playOnline"><i data-icon="pilots"></i>Multiplayer</button><button id="practice"><i data-icon="cross"></i>Practice</button>
+   </div>
+   <output id="error" role="status"></output>
+  </div>
+ </div>
+<div id="overlay" hidden>
+  <header><h2 id="pageTitle">Choose map</h2><div id="tabs44" hidden><button data-page="kit">Character</button><button data-page="guns">Weapons</button></div><button id="switchField" hidden></button><button id="close" class="square" data-icon="x" aria-label="Close"></button></header>
+  <section id="online" hidden>
+   <div class="hostPanel">
+    <h3>Host on LAN</h3>
+    <button class="fieldcard" id="pickArena" aria-label="Change multiplayer map"><canvas id="arenaPreview" width="960" height="512"></canvas><span id="arenaName"></span><i data-icon="tiles"></i></button>
+    <div id="modePicker" class="tabs"><button data-rule="solo" class="active">Free for all</button><button data-rule="teams">Teams</button></div>
+    <select id="teamSize" aria-label="Team sizes" hidden></select><div id="hostSides" class="sides" hidden></div>
+    <div id="hostActions"><button id="options" class="plate">Room rules</button><button id="createRoom" class="yellow">Create room</button></div>
+   </div>
+   <form id="joinForm" class="joinPanel">
+    <h3>Join online</h3>
+    <p class="joinGuide">Play from anywhere with internet. Enter the host’s six-digit PIN.</p>
+    <label for="joinCode">Room PIN</label>
+    <input id="joinCode" placeholder="123456" inputmode="numeric" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="characters" maxlength="6" enterkeyhint="go" required>
+    <button id="joinRoom" class="plate" type="submit">Join room</button>
+   </form>
+   <div class="roomFoot"><button id="changeName"><canvas id="miniMe" width="100" height="100"></canvas><span id="onlineName"></span><i data-icon="pen"></i></button><button hidden id="resumeSeat">Reconnect</button><span id="roomError" role="status"></span></div>
+  </section>
+  <section id="roomOptions" hidden>
+    <div id="roomModePicker" class="tabs"><button data-rule="teams">Teams</button><button data-rule="solo">Free for all</button></div>
+    <button id="roomMapPick" class="roomMapPick"><canvas id="roomMapPreview" width="740" height="240"></canvas><span id="roomMapName"></span><i data-icon="tiles"></i></button>
+    <select hidden id="roomTeamSize" aria-label="Room team sizes"></select><div id="roomSides" class="sides" hidden></div>
+    <div class="ruleGrid">
+     <label id="lanGoal">Team target<select id="lanTarget"></select></label><label id="lanLimit">Player limit<select id="maxPlayers"></select></label>
+     <label>Player health<select id="lanHP"><option value="100">100 HP</option><option value="150">150 HP</option><option value="200">200 HP</option><option selected value="250">250 HP · Standard</option><option value="300">300 HP</option><option value="500">500 HP</option><option value="1000">1000 HP</option></select></label><label>Minutes<select id="lanTime"></select></label>
+     <label>Gun slots<select id="lanGuns"></select></label>
+     <label>Grenades<select id="lanFrags"></select></label>
+     <label>Unlimited ammo<input type="checkbox" id="freeAmmo"></label>
+     <label>Unlimited flight<input type="checkbox" id="freeFly"></label>
+     <label>Unlimited bombs<input type="checkbox" id="freeBombs"></label>
+     <label>All guns<input type="checkbox" id="allGuns"></label>
+    </div>
+    <footer><small id="capHint"></small><button class="yellow" id="rulesDone">Done</button></footer>
+   </section>
+  <section id="waiting" hidden>
+   <div id="roomTop">
+    <div class="roomMap"><canvas id="matchPreview" width="230" height="130"></canvas><div><h3 id="matchMap"></h3><small id="matchRules"></small></div></div>
+    <button class="codeCopy" id="copyCode" title="Copy room code"><small>Room PIN</small><strong id="roomCode"></strong><i data-icon="copy"></i></button>
+    <div hidden class="ipBlock"><strong id="lanIP"></strong></div><button hidden class="plate" id="invite"><i data-icon="link"></i>Copy link</button>
+   </div>
+   <div id="roster"></div>
+   <div id="roomBottom"><button id="quitRoom" class="plate">Leave room</button><button id="editRoom" class="plate" hidden>Edit room</button><span id="roomStatus" role="status"></span><button class="yellow" id="launch">Start match</button></div>
+  </section>
+  <section id="training" hidden>
+   <div id="drills"><button data-drill="solo">Free for All</button><button data-drill="teams">Teams</button><button data-drill="zombies">Zombies</button><button data-drill="duel">Duel</button><button data-drill="swarm">Outnumbered</button><button data-drill="jet">Sky Rush</button><button data-drill="blitz">Blitz</button><button data-drill="grenades">Demolition</button><button data-drill="arsenal">Gun Lab</button><button data-drill="night">Nightmare</button></div>
+   <div id="startDrill">
+    <button class="fieldcard" id="botMap" aria-label="Choose practice arena"><canvas width="740" height="390" id="drillImage"></canvas><span id="botName"></span><i data-icon="tiles"></i></button>
+    <div id="lengthBar"><label>Time<select id="drillTime" aria-label="Match minutes"></select></label><label>HP<select id="drillHP"><option value="100">100 HP</option><option value="150">150 HP</option><option value="200">200 HP</option><option selected value="250">250 HP · Standard</option><option value="300">300 HP</option><option value="500">500 HP</option><option value="1000">1000 HP</option></select></label><label id="drillGoal">Target<select id="drillTarget"></select></label><label>∞ gear<input id="practiceBombs" type="checkbox"></label><span hidden id="brief"></span></div><div id="drillDetail"><span id="drillRules"></span><select hidden id="botSize" aria-label="Practice team sizes"></select><div id="botSides" class="sides" hidden></div></div>
+    <button class="yellow" id="goBot">Start</button>
+   </div>
+  </section>
+  <section id="fields" hidden><nav id="regions"></nav><div id="worldGrid"></div></section>
+  <section id="kit" hidden>
+   <div class="avatar"><canvas id="avatarCanvas" width="480" height="360"></canvas><button data-category="look" id="looks">60 looks</button><button id="persons" data-category="person">Male / Female</button><select id="person" hidden></select><small>Drag to change side</small>
+   <label>Callsign <input id="name" maxlength="18" placeholder="Pilot" autocomplete="off" value="Pilot"></label></div>
+   <div class="wardrobe">
+    <div class="tabs"><button data-category="helmet">Helmet</button><button data-category="suit">Shirt</button><button data-category="bag">Pack</button><button data-category="face">Face</button><button data-category="hair">Hair</button><button data-category="dye">Dye</button><button data-category="skin">Skin</button><button data-category="color">Color</button></div>
+    <div id="avatarChoices"></div>
+    <select hidden id="hair"></select><select hidden id="skin"></select><select hidden id="dye"></select><select hidden id="face"></select><select hidden id="bag"></select><select hidden id="color"></select><select hidden id="helmet"></select><select hidden id="suit"></select>
+    <div id="outfitFoot"><button id="prevChoices" aria-label="Previous options">‹</button><small id="choicePage"></small><button id="nextChoices" aria-label="More options">›</button><button class="yellow done">Save outfit</button></div>
+   </div>
+  </section>
+  <section id="guns" hidden>
+   <select hidden id="weapon"></select><select hidden id="secondary"></select>
+   <div id="kits42"><button data-slot="weapon">Primary <span></span></button><button data-slot="secondary">Secondary <span></span></button>
+   <div id="presetBar"><button id="preset1"></button><button id="preset2"></button><button id="preset3"></button></div></div>
+   <div id="classes42" aria-label="Weapon class"></div><div id="shelf42"></div>
+   <div id="detail42"><small id="edition42"></small><strong id="model42"></strong><canvas width="440" height="124" id="detailGun"></canvas>
+   <div id="gunstats"></div><label for="skin42">Finish &amp; EVO</label><select id="skin42"></select>
+   <span id="trait42"></span><button id="fit42"></button></div>
+  </section>
+  <section id="career" hidden>
+   <div class="dossier"><small id="userLabel"></small><strong id="careerName"></strong><canvas id="careerArt" width="400" height="406"></canvas><b id="grade"></b><div class="xp"><div id="xpFill"></div></div><small id="gradeXP"></small><button id="switchPilot">Switch pilot</button></div>
+   <div class="records"><p id="tourStats"></p><div id="numbers"></div><h3>Medals <span id="medalCount"></span></h3><div id="medals"></div></div>
+  </section>
+  <section id="policy" hidden><article><h3>Rift Rush: Skybound · Rishav Chaurasiya</h3>
+<p>V44 · Preview network · 28 December 2026. Use Guest and a nickname for preview matches. Do not enter a production pilot key.</p>
+<h3>On this device</h3>
+<p>Local profile names, salted PIN verifiers, preferences and progress stay on the device. A local PIN gates access in the app. A temporary reconnect record includes the room address or code and seat key. Clearing app data removes local records and progress.</p>
+<h3>Online multiplayer</h3>
+<p>Both phones connect to a Cloudflare test server over encrypted WebSockets. The server processes match settings, names, outfits, seat identifiers and controls. It shares player appearance, positions, events and scores with room participants. Live matches run in memory. Connections may generate operational logs at Cloudflare. Friends can retain their own copies of shared information.</p>
+<p>Optional online pilot sign-in uses the preview service. It stores pilot IDs, verification data and session records separately from matches. A configured registry may mirror encrypted pilot IDs to GitHub. Guest play requires no account.</p>
+<h3>Local multiplayer</h3>
+<p>LAN discovery and local matches use local addresses, room codes and session identifiers. The creator’s phone runs the match. LAN traffic can be unencrypted. Use a trusted private network.</p>
+<h3>Device speech and support</h3>
+<p>The optional announcer passes match text including player names to your device speech service. That service may use the internet under its own privacy settings. Disable Announcer to avoid this. The game does not record your microphone.</p>
+<p>If you contact support, the details you provide are used to handle your request. Contact us to ask about privacy or deletion.</p>
+<p>Rishav Chaurasiya<br>chaurasiyarishav39@gmail.com<br>India +91 87500 40550<br>Nepal +977 9829260790</p></article>
+</section>
+  <section id="settings" hidden>
+   <div id="prefNav"><button data-pane="tune42">Sensitivity</button><button data-pane="actions42">Combat</button><button data-pane="video42">Display &amp; audio</button><button data-pane="rules42">Practice</button><button data-pane="info42">Help</button></div>
+   <div id="tune42"><div id="tuneHead"><strong>Joystick response</strong><button id="reset42">Reset</button></div><div id="sliders42"></div></div>
+   <div id="actions42" hidden></div><div id="video42" hidden><label>Online &amp; LAN FPS<select id="cap42"></select></label></div><div id="rules42" hidden></div>
+   <div class="prefs"><h3>Practice</h3><label>Free-for-all bots<select data-pref="bots"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option></select></label>
+<label>AI skill<select data-pref="skill"><option value="1">Rookie</option><option value="2">Regular</option><option value="3">Veteran</option></select></label>
+<label>Unlimited ammo<input type="checkbox" data-pref="infinite"></label>
+<label>Unlimited jetpack<input type="checkbox" data-pref="flight"></label>
+<h3>Motion &amp; aim</h3>
+<label>Render quality<select data-pref="quality"><option value="auto">Adaptive</option><option value="eco">Battery saver</option><option value="sharp">High detail</option></select></label>
+<label>Ambient motion<input type="checkbox" data-pref="motion"></label>
+<label hidden>Cutter warnings<input type="checkbox" data-pref="discGuide"></label>
+<label>Enemy direction<input type="checkbox" data-pref="bearing"></label>
+<label>Camera lead<select data-pref="look"><option value="0">Off</option><option value="0.055">Normal</option><option value="0.1">Long</option></select></label>
+<label>Touch fire<select disabled id="rimOnly"><option>Green rim only</option></select></label>
+<label>Aim assist angle<select data-pref="assistCone"><option value="0.08">Narrow</option><option value="0.15">Normal</option><option value="0.24">Wide</option></select></label>
+<h3>Match &amp; controls</h3>
+    <label>Time (min) <select id="minutes"></select></label>
+    <label>Gun slots <select id="gunsMax"></select></label>
+    <label>Frag grenades <select id="frags"></select></label>
+    <label>Pickups <select id="pickupMode"><option value="auto">Auto Pickup</option><option value="manual">Manual Pickup</option></select></label>
+    <label>Reload mode <select id="reloadMode"><option value="auto">Automatic</option><option value="manual">Manual</option></select></label>
+    <label>Show ammo / reload <input id="showReload" type="checkbox" checked></label>
+    <label>Show scoreboard <input id="showScoreboard" type="checkbox" checked></label>
+    <label>Show scope button <input id="showScope" type="checkbox" checked></label>
+    <label>Show pause / back button <input id="showPause" type="checkbox" checked></label>
+    <label>Sound effects <input id="sfx" type="checkbox" checked></label><label>Announcer <input id="voice" type="checkbox" checked></label><label>Camera shake <input id="shake" type="checkbox" checked></label>
+    <label>Stick feel <select id="feel"><option value="precision">Precise</option><option value="balanced" selected>Balanced · Soft</option><option value="fast">Quick</option></select></label>
+    <label>Aim assist <input id="assist" type="checkbox" checked></label>
+    <label>Practice FPS <select id="fps"><option value="auto" selected>Auto</option><option value="20">20 FPS</option><option value="30">30 FPS</option><option value="60">60 FPS</option><option value="120">120 FPS</option></select></label>
+    <label>FPS &amp; ping <input id="meter" type="checkbox"></label>
+    <label>Camera <select id="zoom"><option value=".86">Wide</option><option value="1" selected>Normal</option><option value="1.17">Close</option></select></label>
+    <button class="plate" id="editSettings">Edit controls</button><button id="installApp" class="yellow" hidden>Install game</button>
+   </div>
+   <div class="help" id="info42" hidden><button class="plate" id="privacy" data-page="policy">Privacy &amp; support</button><h3>World Tour</h3><p>Complete matches on all 16 arenas for the tour medal. Contracts rotate as you finish them. Every 250 XP adds a level.</p><h3>Terrain</h3><p>Teal arrows mark wind and updrafts. Drop to push through a lift. Gold sand and green mud slow your run. Blue ice makes you slide. Electric strips flash yellow before turning red. Fly over the red zone to avoid damage.</p><h3>Combat</h3><p>Drag the left stick up to fly. Push the right stick beyond its threshold to fire. The red chevron points to the nearest offscreen enemy. Buildings stop shots.</p><p>Timed rounds restart automatically in practice. Survival and Royal use a shrinking ring. Both phones need this release for LAN.</p><h3>Crouch</h3><p>Hold the left stick down on the ground. Release to stand. On keyboard hold S or Down.</p><h3>Keyboard</h3><p>A / D to run, W or Space to fly, S to descend. Drag the aim stick to its rim to shoot. Q or 1–4 to switch, R to reload, E to pick up, X to drop. G, B, T, M for gear.</p>
+   <small id="installHelp">Tap the scope to cycle through 2×, 4×, 6× and 8×. Your selection is saved for this pilot. Higher numbers show more of the arena. Double arrows point to incoming fire. Tab expands the map. Select gear from the bag before throwing. VP shows jetpack fuel. Tap the active gun to reload or the spare to switch. Set automatic reload under Combat. Fly around walls to reach another level.</small></div>
+  </section>
+ </div>
+</main>
+<div id="hud" hidden><div id="ringClock" hidden></div><div id="powers" hidden></div><div id="danger" hidden></div>
+ <span class="credit">Rishav 84YA</span><div id="perf" hidden></div><div id="hitflash"></div>
+ <button id="scope" class="control roundBtn" aria-label="Change view distance">4×</button>
+ <div id="vitals" class="control">
+   <div><strong>HP</strong><div class="track"><b id="hp"></b></div><span id="hpN"></span></div>
+   <div><strong title="Jetpack fuel">VP</strong><div class="track"><b id="fuel"></b></div><span id="fuelN"></span></div>
+  </div>
+ <div id="strip" class="control">
+  <button id="scoreboard" aria-label="Scoreboard" aria-expanded="false"><b id="leftScore"></b><span><span id="clock"></span><small id="score"></small></span><b id="rightScore"></b></button>
+ </div>
+ <button id="reload" class="control roundBtn" aria-label="Reload" title="Reload (R)"><canvas id="activeGun43" width="220" height="68"></canvas><span id="using42"></span><b id="ammo"></b><small id="reloadText">Reload</small></button>
+ <button id="switch" class="control" data-command="switch" aria-label="Switch weapon" title="Switch weapon (Q)"><span id="gunCount"></span><small id="next42"></small><canvas id="gunPreview" width="235" height="74"></canvas><i data-icon="swap"></i></button>
+ <button id="autoReload" hidden aria-label="Toggle auto reload" aria-pressed="true" title="Auto reload on"><i data-icon="reload"></i><small>AR</small></button>
+ 
+ <button id="radar" class="control" aria-label="Toggle full map"><canvas id="minimap" width="600" height="320"></canvas></button>
+ <button class="control roundBtn" id="pause" data-icon="pause" aria-label="Pause"></button>
+ 
+ <div id="combatStack"><div id="matchPreset" hidden></div>
+<div id="fragPopup" role="status" hidden></div>
+<div id="reviveCount" hidden></div>
+<div id="takeover" role="status" hidden style="position:absolute;pointer-events:none;left:50%;translate:-50% 0;top:21%;max-width:54%;text-align:center;font:600 clamp(11px,3cqh,16px) sans-serif;overflow-wrap:anywhere;background:#071a2ce8;color:#b0ffe6;border-radius:7px;padding:5px 10px"></div></div>
+ <div id="standings" hidden>
+  <header><strong id="scoreTitle"></strong><small id="scoreCaption"></small><button id="hideRanks" aria-label="Close scoreboard">×</button></header>
+  <div id="matchStats" hidden></div><div class="resultRow headings"><span>#</span><span>PILOT</span><span>K</span><span>D</span><span>K/D</span></div>
+  <div id="rows"></div>
+ </div>
+ <div id="netStatus" hidden></div><div id="killfeed"></div>
+ <div id="notice" hidden></div><div id="roundBanner" hidden></div>
+ <div id="movementStick" class="stick control" role="application" aria-label="Move and fly"><div class="thumb" data-icon="move"></div></div>
+ <div id="aimStick" class="stick control" role="application" aria-label="Aim inside, fire at the green rim"><div class="thumb" data-icon="cross"></div></div>
+ <button id="throw" class="control roundBtn" data-command="use:grenade" aria-label="Throw selected equipment"><i data-icon="grenade"></i><small id="throwName">Grenade</small><b></b></button>
+ <button id="gearButton" class="control roundBtn" aria-label="Equipment" aria-expanded="false" data-icon="case"></button>
+ <button id="pickup" class="control roundBtn" data-command="pickup" aria-label="Pick up" title="Pick up (E)" hidden><canvas id="lootIcon" width="210" height="75"></canvas><b>Pick up</b><small id="lootName"></small></button>
+ <button class="control" id="more42" hidden>More</button><div id="gunRack" hidden></div>
+ <div id="gear" class="glass" hidden>
+   <button id="dropGun" data-command="dropGun" aria-label="Drop gun"><i data-icon="discard"></i>Drop</button>
+   <button data-kind="grenade"><i data-icon="grenade"></i>Grenade<b></b></button>
+   <button data-kind="bomb"><i data-icon="bomb"></i>Bomb<b></b></button>
+   <button data-kind="timed"><i data-icon="timer"></i>Timer<b></b></button>
+   <button data-kind="smoke"><i data-icon="skull"></i>Smoke<b></b></button>
+   <button data-kind="cluster"><i data-icon="bomb"></i>Cluster<b></b></button>
+   <button data-kind="spark"><i data-icon="grenade"></i>EVO I · Spark<b></b></button>
+   <button data-kind="nova"><i data-icon="grenade"></i>EVO II · Nova<b></b></button>
+   <button data-kind="echo"><i data-icon="grenade"></i>EVO III · Echo<b></b></button>
+   <button data-kind="mine" ><i data-icon="mine"></i>Mine<b></b></button>
+ </div>
+ 
+ <div id="gearStatus" role="status"></div>
+ <div id="paused" hidden><div>
+   <h2 id="pauseTitle">Paused</h2><p id="mapLabel"></p><small id="sessionInfo"></small><div id="pauseActions44"><button class="yellow" id="resume">Resume</button><button id="settings44">Settings</button></div>
+   <div id="extend"><button id="minute">+1 min</button><button id="five">+5 min</button><button id="extendKills" hidden>+40 kills</button></div>
+   <div id="quickset"><label>Auto reload <input type="checkbox" id="quickReload"></label><label>Auto pickup <input type="checkbox" id="quickPickup"></label><label>Aim assist <input type="checkbox" id="quickAssist"></label></div><button class="plate" id="editPause">Edit controls</button><button class="plate" id="leave">Exit to lobby</button>
+ </div></div>
+ <div id="designer" hidden>
+   <strong>Drag controls to move them</strong>
+   <label>Show selected control <input type="checkbox" id="controlVisible" checked></label>
+   <label>Size <input type="range" min="70" max="140" step="5" value="100" id="controlSize"><output id="controlPct">100%</output></label>
+   <label>Visibility <input type="range" min="40" max="100" step="5" value="100" id="controlOpacity"><output id="controlOpacityPct">100%</output></label>
+   <div><button class="plate" id="resetPad">Reset</button><button class="plate" id="cancelPad">Cancel</button><button id="savePad" class="yellow">Save</button></div>
+ </div>
+</div></div>
+<script src="access.js?v=290"></script></body></html>

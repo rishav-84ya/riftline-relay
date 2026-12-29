@@ -31,6 +31,9 @@ async function authenticate(name,pin,create){
 async function enterWorld(account){
  pilotAlias=account.name;playerPrefix='rift22.'+account.id+'.';
  const access=document.getElementById('access');
+ if(window.restorePilot44){
+   window.restorePilot44();access.hidden=true;document.getElementById('lobby').hidden=false;return
+ }
  for(const f of ['config','physics','engine','art','dam','operator','career','goals','play','controls','predict','direct','wire','cloud','lan','online','dashboard','interface']){
   await new Promise((ok,no)=>{
    const script=document.createElement('script');script.src='./'+f+'.js?v=290';script.onload=ok;script.onerror=()=>no(Error('Failed to load '+f));document.body.append(script)
@@ -42,12 +45,17 @@ function loginScreen(){
  const by=id=>document.getElementById(id),form=by('authForm'),message=by('authError'),choice=by('accountList');
  let busy=false;
  const rotate=()=>by('stage').classList.toggle('rotated',innerHeight>innerWidth);rotate();addEventListener('resize',rotate);
+ function populate(){
+ choice.replaceChildren();message.textContent='';busy=false;by('pilotName').value='';
  try{for(const r of accounts())choice.add(new Option(r.name,r.id))}catch{message.textContent='Local storage unavailable. Guest progress may be lost.'}
  choice.add(new Option('+ Create local profile','new'));choice.onchange=()=>{
   const create=choice.value==='new';
   by('pilotName').hidden=by('pinAgain').hidden=!create;by('authGo').textContent=create?'Create profile':'Sign in';
   by('pin').value=by('pinAgain').value='';by('pin').autocomplete=create?'new-password':'current-password'
  };choice.onchange();
+ }
+ populate();
+ window.pickPilot44=()=>{populate();by('access').hidden=false;by('lobby').hidden=true;choice.focus()};
  async function submit(guest){
   if(busy)return;busy=true;message.textContent='Opening…';
   try{

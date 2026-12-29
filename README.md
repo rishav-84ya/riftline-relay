@@ -1,4 +1,31 @@
-# RIFT Line Arena · v36 multiplayer test branch
+# Rift Rush Skybound V44
+
+[Download Rift-Rush-Fixed.apk](https://github.com/rishav-84ya/riftline-relay/raw/refs/heads/apk-v44/Rift-Rush-Fixed.apk)
+
+This branch carries the unmodified fixed Android package. The old Beta file is available in Git history at c788cba. Android identifies this release as app.rift.skybound2, version 44.0.0001 (4400), minimum API 26. The launcher is app.riftfix.lan.Main. The install error in the old package has not been reproduced.
+
+SHA-256 `9950e9586657c2c27189acdc100d79bcc1d9a91940571d0267fd7999ed49cc6e`
+
+## What matches the APK
+
+The web directory mirrors the 23 JS, HTML and CSS files in assets. Five files differed from the previous branch and eight were missing. Changes include profile switching, lobby styling, reconnect interpolation, LAN navigation and team display. The binary resources are inside the APK. This repository does not contain a complete native Android build or the signing key. Do not use the historical V36 patcher to rebuild V44.
+
+## Multiplayer
+
+The default CloudMatch address is `riftline-v44-sky-test-riftline-relay.officialtips527.workers.dev`. The preview health route is [/v41/health](https://riftline-v44-sky-test-riftline-relay.officialtips527.workers.dev/v41/health). Build 44 still uses protocol 41, /v41/room/<six digits> and MATCHES41. The account header X-Rift-Client remains 36 by design. The production hostname is excluded from authoritative matches. The legacy relay uses /room/<six digits> and ROOMS.
+
+The authoritative server allows eight players, up to 4v4. It targets 30 simulation ticks per second and sends alternating snapshots for six or more players (15 per second per recipient). This is separate from display FPS. Legacy relay capacity is ten including the host.
+
+This branch checks expired seats before processing requests as well as on timers. Previously a late reconnect could renew an expired seat before lobby cleanup. Deploying this change to the configured preview is a separate operation. Updating apk-v44 does not update the riftline-v44-sky-test branch or main.
+
+## Verification
+
+Run `python tools/check44.py` and `npm test` with Node 24 or later. The first checks release integrity and source parity. The second covers relay, accounts, client synchronization, simulated matches, weapons, room limits, joystick release, delayed replies, reconnect expiry and mocked Worker routing.
+
+Before rollout, confirm the live preview returns build 44 and protocol 41. Install on two phones, create and join a six-digit room, test disconnect and resume, and confirm bot takeover after expiry. Local simulation does not measure phone frame rates or live latency.
+
+## Historical V36 notes
+
 
 The guest currently waits for a reply before sending another movement update. At 100 ms round trip plus the 3 ms minimum timer, the best case is about 9.7 replies per second. On a 10 ms hotspot, the 33 ms timer already allows about 30. Severe stalls on a good hotspot therefore need a phone trace as well. Check both the rendered FPS and game update count.
 

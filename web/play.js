@@ -239,6 +239,7 @@ function fieldMode(team){
  useTeamField=!!team;selectMap(mapIndex)
 }
 function homeMeta(){
+ if(window.wall44){window.wall44(mapIndex);return}
  const n=map.theme%8;
  $('backdrop').style.backgroundImage='url(geo'+(1+(map.theme>>3))+'.png)';
  $('backdrop').style.backgroundPosition=(n%2*100)+'% '+((n>>1)*100/3)+'%';
@@ -850,7 +851,7 @@ function frame(now){
  drawCutterWarnings(now);drawGear(-x/sc-48,-y/sc-48,(cw-x)/sc+48,(ch-y)/sc+48);for(const q of shown.values())if(q.x*sc+x>-100&&q.x*sc+x<cw+100&&q.y*sc+y>-100&&q.y*sc+y<ch+100){drawAnimated(q,now)}drawEffects(dt,l-60,u-60,l+tw+60,u+th+60);
  
  drawFalls(now);
- drawPilotTags(ctx,shown,self,state.mode,sc,tx,ty,cw,ch);
+ // Team identity is shown solely by skin tone; no overhead dots.
  if(!self.dead&&(!$('gear').hidden||now-lastThrowPointer<145))drawThrowPreview(self,input.aim);
  if(p&&!self.dead){const hue43=weapons[p.weapon]?.paint||'#dcfaff',a=input.aim,bore=ArenaPhysics.mount(a,p.crouch,p.off!=null),ax=p.x+bore.x,ay=p.y+bore.y,crossX=ax+Math.cos(a)*75,crossY=ay+Math.sin(a)*75;line(ctx,ax+Math.cos(a)*39,ay+Math.sin(a)*39,crossX,crossY,hue43+'88',1);ctx.strokeStyle=hitMarker>0?'#ffda85':hue43;ctx.lineWidth=1.4;ctx.beginPath();ctx.arc(crossX,crossY,7,0,Math.PI*2);ctx.stroke();line(ctx,crossX-11,crossY,crossX-4,crossY,hue43);line(ctx,crossX+4,crossY,crossX+11,crossY,hue43);line(ctx,crossX,crossY-11,crossX,crossY-4,hue43);line(ctx,crossX,crossY+4,crossX,crossY+11,hue43);if(hitMarker>0){for(let i=0;i<4;i++){let a2=Math.PI/4+i*Math.PI/2;line(ctx,crossX+Math.cos(a2)*5,crossY+Math.sin(a2)*5,crossX+Math.cos(a2)*14,crossY+Math.sin(a2)*14,'#fff2c1',2)}}}hitMarker=Math.max(0,hitMarker-dt);ctx.restore();
  // Subtle vignette keeps attention on the battlefield.
