@@ -1,3 +1,17 @@
+<div align="center">
+
+<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&color=0:000000,100:087F35&height=220&section=header&text=RIFT%20Line%20Arena%20Relay&fontSize=38&fontColor=FFFFFF&animation=fadeIn" alt="RIFT Line Arena Relay"/>
+
+<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=19&pause=1000&color=39FF88&center=true&vCenter=true&width=650&lines=Cloudflare%20Worker;Multiplayer;Tests" alt="Cloudflare Worker | Multiplayer | Tests"/>
+
+| **Cloudflare Worker** | **Multiplayer** | **Tests** |
+| :---: | :---: | :---: |
+| ![Project](https://img.shields.io/badge/PROJECT-000000?style=for-the-badge&labelColor=087F35) | ![Code](https://img.shields.io/badge/SOURCE-000000?style=for-the-badge&logo=github) | ![Lab](https://img.shields.io/badge/RISHAV-LAB-087F35?style=for-the-badge) |
+
+</div>
+
+---
+
 # RIFT Line Arena · v36 multiplayer test branch
 
 The guest currently waits for a reply before sending another movement update. At 100 ms round trip plus the 3 ms minimum timer, the best case is about 9.7 replies per second. On a 10 ms hotspot, the 33 ms timer already allows about 30. Severe stalls on a good hotspot therefore need a phone trace as well. Check both the rendered FPS and game update count.
