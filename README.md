@@ -1,18 +1,75 @@
 <div align="center">
 
-<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&color=0:000000,100:087F35&height=220&section=header&text=RIFT%20Line%20Arena%20Relay&fontSize=38&fontColor=FFFFFF&animation=fadeIn" alt="RIFT Line Arena Relay"/>
+<img src="docs/relay-showcase.svg" width="100%" alt="Riftline Relay animated network architecture"/>
 
-<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=19&pause=1000&color=39FF88&center=true&vCenter=true&width=650&lines=Cloudflare%20Worker;Multiplayer;Tests" alt="Cloudflare Worker | Multiplayer | Tests"/>
+# RIFTLINE RELAY | Multiplayer Infrastructure
 
-| **Cloudflare Worker** | **Multiplayer** | **Tests** |
-| :---: | :---: | :---: |
-| ![Project](https://img.shields.io/badge/PROJECT-000000?style=for-the-badge&labelColor=087F35) | ![Code](https://img.shields.io/badge/SOURCE-000000?style=for-the-badge&logo=github) | ![Lab](https://img.shields.io/badge/RISHAV-LAB-087F35?style=for-the-badge) |
+**A Cloudflare-powered networking backend and Android multiplayer development workspace for RIFT Line Arena.**
+
+[![Cloudflare Worker](https://img.shields.io/badge/OPEN-CLOUDFLARE_WORKER-087F35?style=for-the-badge&logo=cloudflare&logoColor=white)](https://riftline-relay.officialtips527.workers.dev/)
+[![Download APK](https://img.shields.io/badge/DOWNLOAD-FIXED_V44_APK-39FF88?style=for-the-badge&logo=android&logoColor=black)](https://github.com/rishav-84ya/riftline-relay/raw/refs/heads/apk-v44/Rift-Rush-Fixed.apk)
+[![Game V45](https://img.shields.io/badge/EXPLORE-RIFT_RUSH_V45-000000?style=for-the-badge&logo=github)](https://github.com/rishav-84ya/rift-rush-skybound-v45)
+
+[Worker documentation](WORKER.md) • [Architecture](#network-architecture) • [Builds](#game-builds--development-history) • [Engineering notes](#engineering-notes-v36)
 
 </div>
 
+## Project dashboard
+
+| 🎮 Android multiplayer | ☁️ Cloudflare edge |
+| :--- | :--- |
+| Six-digit rooms, host/guest communication and client synchronization experiments. | WebSocket relay with Room Durable Objects and branch-isolated previews. |
+| **⚡ Performance engineering** | **🔐 Pilot accounts** |
+| FPS caps, RTT and update-rate diagnostics, buffered remote positions. | SQLite account state, expiring sessions and optional encrypted registry mirror. |
+
+## Cloudflare Worker
+
+> [!IMPORTANT]
+> Configured endpoint: [riftline-relay.officialtips527.workers.dev](https://riftline-relay.officialtips527.workers.dev/). This is a networking backend; the root URL may not display a playable game. Live deployment revision and health are not verified here.
+
+[Read the dedicated Worker guide →](WORKER.md)
+
+## Network architecture
+
+```mermaid
+flowchart LR
+ H[Android host] <-->|WebSocket| W[Cloudflare Worker]
+ W <--> R[Room Durable Object]
+ G[Android guest] <-->|WebSocket| W
+ W --> A[Accounts Durable Object]
+ A --> S[(SQLite)]
+```
+
+Main retains host-side simulation. The V41 branch explores authoritative server simulation separately; do not assume that branch is deployed.
+
+## Game builds & development history
+
+| Version | Repository resource |
+|---|---|
+| V36 | [Multiplayer optimization](../../tree/riftline-v36-multiplayer) |
+| V41 | [Authoritative server experiment](../../tree/riftline-v41-authoritative-test) |
+| V42 | [Arena test](../../tree/riftline-v42-arena-test) |
+| V43 | [Light test](../../tree/riftline-v43-light-test) |
+| V44 | [Sky test](../../tree/riftline-v44-sky-test) · [Fixed APK (10.0 MB)](https://github.com/rishav-84ya/riftline-relay/blob/apk-v44/Rift-Rush-Fixed.apk) |
+| V45 | [Separate game repository](https://github.com/rishav-84ya/rift-rush-skybound-v45) |
+
+The APK is stored on the apk-v44 branch, not in GitHub Releases. Installation and device compatibility are not re-tested by this documentation change.
+
+## Source explorer
+
+| File / folder | Purpose |
+|---|---|
+| [worker.js](worker.js) | WebSocket relay |
+| [wrangler.toml](wrangler.toml) | Cloudflare configuration |
+| [accounts.js](accounts.js) | Pilot account logic |
+| [client/](client/) | Client patches |
+| [tests/](tests/) | Automated checks |
+| [tools/](tools/) | APK patching tools |
+| [registry/](registry/) | Registry template |
+
 ---
 
-# RIFT Line Arena · v36 multiplayer test branch
+## Engineering notes V36
 
 The guest currently waits for a reply before sending another movement update. At 100 ms round trip plus the 3 ms minimum timer, the best case is about 9.7 replies per second. On a 10 ms hotspot, the 33 ms timer already allows about 30. Severe stalls on a good hotspot therefore need a phone trace as well. Check both the rendered FPS and game update count.
 
