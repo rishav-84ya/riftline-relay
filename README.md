@@ -1,18 +1,26 @@
 <div align="center">
 
-<img src="docs/relay-showcase.svg" width="100%" alt="Riftline Relay animated network architecture"/>
+# Rift Rush · Skybound V44
 
-# RIFTLINE RELAY | Multiplayer Infrastructure
+**16 arenas · 10 practice modes · Online and local multiplayer**
 
-**A Cloudflare-powered networking backend and Android multiplayer development workspace for RIFT Line Arena.**
+[![Rift Rush Skybound V44 — animated tour of the lobby, arenas, inventory, practice and combat](docs/skybound.gif)](https://riftline-relay.officialtips527.workers.dev/)
 
-[![Cloudflare Worker](https://img.shields.io/badge/OPEN-CLOUDFLARE_WORKER-087F35?style=for-the-badge&logo=cloudflare&logoColor=white)](https://riftline-relay.officialtips527.workers.dev/)
-[![Download APK](https://img.shields.io/badge/DOWNLOAD-FIXED_V44_APK-39FF88?style=for-the-badge&logo=android&logoColor=black)](https://github.com/rishav-84ya/riftline-relay/raw/refs/heads/apk-v44/Rift-Rush-Fixed.apk)
-[![Game V45](https://img.shields.io/badge/EXPLORE-RIFT_RUSH_V45-000000?style=for-the-badge&logo=github)](https://github.com/rishav-84ya/rift-rush-skybound-v45)
+### [Open the website ↗](https://riftline-relay.officialtips527.workers.dev/) &nbsp; · &nbsp; [Download Android APK ↓](https://riftline-relay.officialtips527.workers.dev/download)
+
+[Install guide](https://riftline-relay.officialtips527.workers.dev/#install) · [How to play](https://riftline-relay.officialtips527.workers.dev/#play) · [Troubleshooting](https://riftline-relay.officialtips527.workers.dev/#help) · [Explore V45](https://rift-rush-skybound-v45.officialtips527.workers.dev/)
+
+Android 8.0+ · Version 44.0.0001 · 9.57 MiB · By [Rishav Chaurasiya](https://github.com/rishav-84ya)
 
 [Worker documentation](WORKER.md) • [Architecture](#network-architecture) • [Builds](#game-builds--development-history) • [Engineering notes](#engineering-notes-v36)
 
 </div>
+
+## Multiplayer infrastructure
+
+![Animated relay architecture](docs/relay-showcase.svg)
+
+The [website](site/) is served by Cloudflare Workers Static Assets. The download is a byte-for-byte copy of the [fixed APK](https://github.com/rishav-84ya/riftline-relay/tree/apk-v44). Keep the two files, checksum and download guide in sync when publishing a new build.
 
 ## Project dashboard
 
@@ -25,7 +33,7 @@
 ## Cloudflare Worker
 
 > [!IMPORTANT]
-> Configured endpoint: [riftline-relay.officialtips527.workers.dev](https://riftline-relay.officialtips527.workers.dev/). This is a networking backend; the root URL may not display a playable game. Live deployment revision and health are not verified here.
+> The [V44 website](https://riftline-relay.officialtips527.workers.dev/) shares the Worker with the legacy relay. The APK uses a separate [online preview server](https://riftline-v44-sky-test-riftline-relay.officialtips527.workers.dev/v41/health) for V44 matches.
 
 [Read the dedicated Worker guide →](WORKER.md)
 
@@ -53,7 +61,7 @@ Main retains host-side simulation. The V41 branch explores authoritative server 
 | V44 | [Sky test](../../tree/riftline-v44-sky-test) · [Fixed APK (10.0 MB)](https://github.com/rishav-84ya/riftline-relay/blob/apk-v44/Rift-Rush-Fixed.apk) |
 | V45 | [Separate game repository](https://github.com/rishav-84ya/rift-rush-skybound-v45) |
 
-The APK is stored on the apk-v44 branch, not in GitHub Releases. Installation and device compatibility are not re-tested by this documentation change.
+The original APK is on the apk-v44 branch. The website serves it at /download. Installation and device compatibility are not re-tested by this documentation change.
 
 ## Source explorer
 

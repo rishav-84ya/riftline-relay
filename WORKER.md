@@ -19,7 +19,7 @@ The Worker routes WebSocket traffic for six-digit rooms. The host simulates the 
 
 - `/room/{six-digit-pin}`: WebSocket upgrade route; ordinary HTTP requests are not a gameplay connection.
 - `/v1/account/…`: account API family; consult accounts.js for request formats.
-- The root URL is the configured Worker endpoint, not necessarily a playable web page.
+- The root URL serves the V44 download page. The game runs on Android. Static assets in site/ include the APK at /download. Keep the assets directory in the deployment build.
 
 ## Local development
 
