@@ -37,6 +37,8 @@ The [website](site/) is served by Cloudflare Workers Static Assets. The download
 
 [Read the dedicated Worker guide →](WORKER.md)
 
+![Animated illustration of Skybound](docs/project-motion.svg)
+
 ## Network architecture
 
 ```mermaid
@@ -144,3 +146,11 @@ The alarm batches up to 100 IDs and retries failures after 15 minutes. It checks
 4. The optional command `node tools/patch.cjs --probe` creates one temporary room on the configured live Worker, sends 60 echo requests with 2 KB replies and reports median and p95 round trip. This same-computer test exercises the legacy routing path. A Delhi–Kathmandu match needs two real connections.
 
 Reference material: [Cloudflare SQLite](https://developers.cloudflare.com/durable-objects/api/sqlite-storage-api/), [Worker rate limits](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/), [Durable Object alarms](https://developers.cloudflare.com/durable-objects/api/alarms/), [GitHub Contents API](https://docs.github.com/en/rest/repos/contents), [Android signing](https://developer.android.com/tools/apksigner).
+
+---
+
+<p align="center">
+  <a href="https://github.com/rishav-84ya"><img src="https://raw.githubusercontent.com/rishav-84ya/rishav-84ya/main/art/rishav.png" width="54" height="54" alt="Rishav Chaurasiya pixel portrait"></a><br>
+  <strong>Rishav Chaurasiya</strong><br>
+  <a href="https://github.com/rishav-84ya">GitHub profile · @rishav-84ya</a> &nbsp; · &nbsp; <a href="https://github.com/rishav-84ya/riftline-relay">Repository</a> &nbsp; · &nbsp; <a href="https://github.com/rishav-84ya?tab=repositories">All projects</a>
+</p>
